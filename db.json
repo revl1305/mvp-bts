@@ -1,0 +1,9 @@
+{
+  "products": [],
+  "orders": [],
+  "owner": {
+    "storeName": "DiamondPro Baseball Co.",
+    "email": "admin@diamondpro.com",
+    "pin": "1234"
+  }
+}

@@ -1,0 +1,8 @@
+body {font-family: Arial, sans-serif; margin:0; padding:0; background:#f5f5f5;}
+header {background:#0A1F44; color:#fff; padding:1rem; text-align:center;}
+nav a {color:#fff; margin:0 0.5rem; text-decoration:none;}
+.grid {display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:1rem; padding:1rem;}
+.card {background:#fff; border:1px solid #ddd; padding:0.5rem; text-align:center;}
+.card img {max-width:100%; height:auto;}
+.price {color:#d00; font-weight:bold;}
+footer {background:#333; color:#fff; text-align:center; padding:1rem;}

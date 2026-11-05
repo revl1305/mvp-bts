@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-[#faf9f6] py-16 flex items-center justify-center">
+  <div class="max-w-md w-full mx-4 bg-white rounded-3xl border border-gray-200 p-8 sm:p-10 shadow-sm text-center">
+    
+    <div class="w-16 h-16 bg-brand-black text-brand-gold rounded-2xl flex items-center justify-center mx-auto text-2xl mb-4 shadow">
+      <i class="fa-solid fa-store"></i>
+    </div>
+
+    <span class="text-[10px] font-black uppercase tracking-widest text-brand-gold bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+      Acceso para Fabricantes & Vendedores
+    </span>
+
+    <h1 class="text-2xl sm:text-3xl font-extrabold uppercase font-heading text-brand-black tracking-tight mt-3 mb-2">
+      PORTAL DEL VENDEDOR
+    </h1>
+
+    <p class="text-xs text-gray-500 mb-6">
+      Gestiona tus productos de béisbol, revisa órdenes en tiempo real y genera guías de envío con YoloEnvío / Envía.com.
+    </p>
+
+    <form action="/vendedor/login" method="POST" class="space-y-4 text-left">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+          Selecciona tu Marca / Taller:
+        </label>
+        <select name="vendorId" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-xs font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-gold">
+          <% (vendors || []).forEach(function(v) { %>
+            <option value="<%= v.id %>"><%= v.name %> (<%= v.brand %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+          Clave de Acceso (Modo Demo):
+        </label>
+        <input type="password" value="••••••••" readonly class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-xs text-gray-400 font-mono">
+      </div>
+
+      <button type="submit" class="w-full bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white font-heading uppercase font-extrabold text-xs tracking-wider py-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 mt-2">
+        Entrar al Dashboard de Ventas <i class="fa-solid fa-arrow-right ml-1.5"></i>
+      </button>
+    </form>
+
+    <div class="mt-6 pt-6 border-t border-gray-100 text-center">
+      <a href="/" class="text-xs text-gray-500 hover:text-brand-black font-semibold">
+        <i class="fa-solid fa-arrow-left mr-1"></i> Regresar a la Tienda Principal
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<%- include('partials/footer') %>

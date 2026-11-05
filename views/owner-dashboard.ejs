@@ -1,0 +1,390 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-[#faf9f6] py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Header del Dashboard del Owner -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-gray-200 mb-8">
+      <div>
+        <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 mb-2">
+          <i class="fa-solid fa-crown text-brand-gold"></i>
+          <span>Panel de Control del Dueño (Owner & Admin)</span>
+        </div>
+        <h1 class="text-3xl font-extrabold uppercase font-heading text-brand-black tracking-tight">
+          Administración de <%= owner.storeName %>
+        </h1>
+        <p class="text-xs text-gray-500">
+          Control de inventario, subida de productos con medidas personalizables y gestión de pedidos.
+        </p>
+      </div>
+
+      <div class="mt-4 md:mt-0 flex items-center space-x-3">
+        <a href="#subir" class="bg-brand-gold hover:bg-brand-goldLight text-brand-black text-xs font-extrabold uppercase tracking-wider px-5 py-3 rounded-xl transition shadow flex items-center">
+          <i class="fa-solid fa-plus mr-2"></i> Agregar Nuevo Producto
+        </a>
+        <a href="/" target="_blank" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold uppercase px-4 py-3 rounded-xl border border-gray-300 transition flex items-center">
+          <i class="fa-solid fa-arrow-up-right-from-square mr-1.5 text-xs"></i> Ver Tienda en Vivo
+        </a>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS GLOBALES -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Ingresos Totales</span>
+          <i class="fa-solid fa-dollar-sign text-brand-gold text-base"></i>
+        </div>
+        <div class="text-3xl font-extrabold font-heading text-brand-black">
+          $<%= totalSales.toLocaleString('es-MX') %> <span class="text-xs font-normal text-gray-400">MXN</span>
+        </div>
+        <p class="text-[11px] text-gray-400 mt-1">Facturación acumulada en tienda</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Total de Pedidos</span>
+          <i class="fa-solid fa-box-open text-brand-gold text-base"></i>
+        </div>
+        <div class="text-3xl font-extrabold font-heading text-brand-black">
+          <%= orders.length %> Órdenes
+        </div>
+        <p class="text-[11px] text-green-600 font-bold mt-1">Con guías generadas & pick-up</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Productos Publicados</span>
+          <i class="fa-solid fa-baseball-bat-ball text-brand-gold text-base"></i>
+        </div>
+        <div class="text-3xl font-extrabold font-heading text-brand-black">
+          <%= products.length %> Artículos
+        </div>
+        <p class="text-[11px] text-gray-500 mt-1">En catálogo activo</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Logística Integrada</span>
+          <i class="fa-solid fa-truck-fast text-brand-gold text-base"></i>
+        </div>
+        <div class="text-xl font-extrabold font-heading text-brand-black mt-1">
+          YoloEnvío & Envía.com
+        </div>
+        <p class="text-[11px] text-green-700 font-bold mt-1">Pick-up en Tienda Habilitado</p>
+      </div>
+
+    </div>
+
+    <!-- 1. RESUMEN DE PEDIDOS EN TIEMPO REAL -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm mb-12">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-gray-100 gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold uppercase font-heading text-brand-black tracking-tight flex items-center">
+            <i class="fa-solid fa-receipt text-brand-gold mr-2.5"></i>
+            Resumen de Pedidos Recibidos
+          </h2>
+          <p class="text-xs text-gray-500">Monitorea quién compró, si pidió factura fiscal SAT y el estado de la guía</p>
+        </div>
+        <span class="text-xs font-bold text-gray-600 bg-gray-100 px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+          <%= orders.length %> Compras registradas
+        </span>
+      </div>
+
+      <% if (orders && orders.length > 0) { %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-600 uppercase font-bold tracking-wider border-y border-gray-200">
+              <tr>
+                <th class="py-3.5 px-4">No. Orden</th>
+                <th class="py-3.5 px-4">Cliente / Contacto</th>
+                <th class="py-3.5 px-4">Artículos & Medidas</th>
+                <th class="py-3.5 px-4">Logística / Guía</th>
+                <th class="py-3.5 px-4">Factura SAT</th>
+                <th class="py-3.5 px-4">Total</th>
+                <th class="py-3.5 px-4">Estatus del Pedido</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <% orders.forEach(function(order) { %>
+                <tr class="hover:bg-gray-50/80 transition">
+                  <td class="py-4 px-4 font-mono font-bold text-gray-900">
+                    <%= order.id %>
+                    <span class="block text-[10px] text-gray-400 font-normal">
+                      <%= new Date(order.created).toLocaleDateString('es-MX') %>
+                    </span>
+                  </td>
+
+                  <td class="py-4 px-4">
+                    <span class="font-bold text-gray-900 block"><%= order.customer ? order.customer.name : 'Cliente' %></span>
+                    <span class="text-[11px] text-gray-500 block"><%= order.customer ? order.customer.phone : '' %></span>
+                    <span class="text-[10px] text-gray-400 truncate max-w-[160px] block"><%= order.customer ? order.customer.email : '' %></span>
+                  </td>
+
+                  <td class="py-4 px-4">
+                    <% (order.items || []).forEach(function(it) { %>
+                      <div class="mb-1">
+                        <span class="font-bold text-gray-900"><%= it.quantity || 1 %>x</span> 
+                        <span class="text-gray-800"><%= it.title %></span>
+                        <span class="block text-[10px] text-brand-gold font-semibold">Talla: <%= it.variant || 'Estándar' %></span>
+                        <% if (it.customNotes) { %>
+                          <span class="block text-[10px] text-gray-500">Grabado: "<%= it.customNotes %>"</span>
+                        <% } %>
+                      </div>
+                    <% }) %>
+                  </td>
+
+                  <td class="py-4 px-4">
+                    <% if (order.trackingNumber) { %>
+                      <span class="bg-amber-50 text-amber-900 px-2.5 py-1 rounded font-mono font-bold block text-[11px] border border-amber-200 mb-1 inline-block">
+                        <i class="fa-solid fa-barcode mr-1"></i> <%= order.trackingNumber %>
+                      </span>
+                      <span class="text-[10px] text-gray-500 block"><%= order.shippingProvider %></span>
+                    <% } else { %>
+                      <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold text-[10px] inline-block mb-1">
+                        <i class="fa-solid fa-store mr-1"></i> Pick-Up en Tienda
+                      </span>
+                      <span class="text-[10px] text-gray-500 block truncate max-w-[150px]"><%= order.pickupStore || 'Sucursal Matriz' %></span>
+                    <% } %>
+                  </td>
+
+                  <td class="py-4 px-4">
+                    <% if (order.billingRequested && order.billingData) { %>
+                      <span class="bg-blue-50 text-blue-800 font-bold text-[10px] px-2 py-0.5 rounded border border-blue-200 block mb-1">
+                        RFC: <%= order.billingData.rfc %>
+                      </span>
+                      <span class="text-[10px] text-gray-500 block truncate max-w-[120px]"><%= order.billingData.razonSocial %></span>
+                    <% } else { %>
+                      <span class="text-gray-400 text-[11px]">No solicitada</span>
+                    <% } %>
+                  </td>
+
+                  <td class="py-4 px-4 font-bold text-gray-900 text-sm font-heading">
+                    $<%= (order.total || 0).toLocaleString('es-MX') %>
+                  </td>
+
+                  <td class="py-4 px-4">
+                    <form action="/admin/pedido/actualizar-estatus" method="POST">
+                      <input type="hidden" name="orderId" value="<%= order.id %>">
+                      <select name="status" onchange="this.form.submit()" class="text-[10px] font-bold uppercase rounded-lg border border-gray-300 bg-white py-1.5 px-2 focus:ring-1 focus:ring-brand-gold text-gray-800">
+                        <option value="En Preparación" <%= order.status === 'En Preparación' ? 'selected' : '' %>>En Preparación</option>
+                        <option value="Guía Generada - En Tránsito" <%= order.status === 'Guía Generada - En Tránsito' ? 'selected' : '' %>>En Tránsito con Guía</option>
+                        <option value="Listo para Pick-up en Tienda" <%= order.status === 'Listo para Pick-up en Tienda' ? 'selected' : '' %>>Listo para Recoger</option>
+                        <option value="Entregado" <%= order.status === 'Entregado' ? 'selected' : '' %>>Entregado / Finalizado</option>
+                      </select>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="py-12 text-center text-gray-400">
+          <i class="fa-solid fa-inbox text-4xl mb-3 text-gray-300"></i>
+          <p class="text-xs font-semibold text-gray-600">No hay pedidos registrados todavía.</p>
+          <p class="text-[11px] text-gray-400 mt-0.5">En cuanto un cliente compre en la tienda aparecerá aquí con sus datos y guía de envío.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- 2. CATÁLOGO ACTUAL DE PRODUCTOS -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm mb-12">
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+        <div>
+          <h2 class="text-xl font-extrabold uppercase font-heading text-brand-black tracking-tight flex items-center">
+            <i class="fa-solid fa-boxes-stacked text-brand-gold mr-2.5"></i>
+            Productos en tu Catálogo (<%= products.length %>)
+          </h2>
+          <p class="text-xs text-gray-500">Artículos visibles para los clientes en la tienda en línea</p>
+        </div>
+        <a href="#subir" class="text-xs font-bold text-brand-gold uppercase hover:underline">
+          + Agregar otro producto
+        </a>
+      </div>
+
+      <% if (products && products.length > 0) { %>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <% products.forEach(function(prod) { %>
+            <div class="border border-gray-200 rounded-2xl p-4 flex space-x-4 items-center bg-gray-50/50">
+              <img src="<%= prod.image %>" class="w-20 h-20 object-cover rounded-xl border border-gray-200">
+              <div class="flex-grow min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-gold block"><%= prod.category %></span>
+                <h4 class="text-xs font-bold text-gray-900 truncate font-heading"><%= prod.title %></h4>
+                <p class="text-xs font-extrabold text-gray-900 mt-0.5">$<%= (prod.price || 0).toLocaleString('es-MX') %> MXN</p>
+                <span class="text-[10px] text-gray-500">Stock: <%= prod.inStock || 10 %> piezas</span>
+              </div>
+              <div>
+                <form action="/admin/producto/eliminar" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?')">
+                  <input type="hidden" name="productId" value="<%= prod.id %>">
+                  <button type="submit" class="text-red-500 hover:text-red-700 p-2 text-sm" title="Eliminar Producto">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="py-10 text-center text-gray-400">
+          <p class="text-xs text-gray-500 mb-2">Tu catálogo está vacío (se eliminaron todos los dummies).</p>
+          <p class="text-[11px] text-gray-400">Utiliza el formulario de abajo para dar de alta tus primeros productos con sus fotos y opciones de medida.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- 3. FORMULARIO PARA QUE EL OWNER SUBA SUS PRODUCTOS Y CONFIGURE SUS OPCIONES -->
+    <div id="subir" class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm">
+      <div class="mb-6 pb-4 border-b border-gray-200">
+        <div class="inline-flex items-center space-x-2 text-brand-gold text-xs font-black uppercase tracking-widest mb-1.5">
+          <i class="fa-solid fa-gear"></i>
+          <span>Gestión de Inventario para el Owner</span>
+        </div>
+        <h2 class="text-2xl font-extrabold uppercase font-heading text-brand-black tracking-tight">
+          AGREGAR NUEVO ARTÍCULO A LA TIENDA
+        </h2>
+        <p class="text-xs text-gray-500 mt-0.5">
+          Define el nombre, categoría, precio, imagen y las <strong>opciones y variables de medida</strong> que el cliente podrá elegir (tipo ropa).
+        </p>
+      </div>
+
+      <form action="/admin/producto/crear" method="POST" enctype="multipart/form-data" class="space-y-6 text-xs">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          
+          <!-- Nombre del Producto -->
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Nombre del Producto *</label>
+            <input type="text" name="title" required placeholder="Ej: Bat Maple Canadiense Pro 243 Model" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold focus:bg-white focus:ring-2 focus:ring-brand-gold">
+          </div>
+
+          <!-- Categoría (Las 4 clave) -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Categoría *</label>
+            <select name="category" id="categorySelector" onchange="autoFillOptionsByCategory(this.value)" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold focus:bg-white focus:ring-2 focus:ring-brand-gold">
+              <option value="bats">Bats de Madera</option>
+              <option value="gloves">Guantes Kip Leather</option>
+              <option value="glovelets">Guanteletas de Bateo</option>
+              <option value="grips">Grips & Accesorios</option>
+            </select>
+          </div>
+
+          <!-- Precio -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Precio en Pesos (MXN) *</label>
+            <input type="number" name="price" required placeholder="3850" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold">
+          </div>
+
+          <!-- Stock -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Piezas en Stock *</label>
+            <input type="number" name="inStock" value="12" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+          </div>
+
+          <!-- Etiqueta Visual / Badge -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Etiqueta Visual</label>
+            <input type="text" name="badge" placeholder="Ej: MÁS VENDIDO, EDICIÓN LIMITADA" value="PRO SERIES" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 uppercase">
+          </div>
+
+          <!-- Foto del Producto (Archivo o URL) -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Subir Foto HD desde tu Computadora</label>
+            <input type="file" name="imageFile" accept="image/*" class="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-gray-700">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">O Pega una URL de Imagen Directa</label>
+            <input type="url" name="imageUrl" placeholder="https://images.unsplash.com/photo-..." class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+          </div>
+
+        </div>
+
+        <!-- SECCIÓN DE OPCIONES Y MEDIDAS QUE EL CLIENTE PUEDE SELECCIONAR -->
+        <div class="bg-[#faf9f6] p-6 rounded-2xl border border-gray-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-brand-black flex items-center">
+              <i class="fa-solid fa-sliders text-brand-gold mr-2"></i>
+              Opciones y Variables Configurables para el Comprador
+            </h3>
+            <span class="text-[10px] text-gray-500">Separar valores por comas</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            
+            <!-- Medidas / Tallas -->
+            <div>
+              <label class="block font-bold text-gray-700 mb-1 uppercase tracking-wider" id="labelOptionSizes">
+                Medidas / Tallas (Ej: 32", 33", 33.5", 34"):
+              </label>
+              <input type="text" name="lengths" id="inputOptionSizes" value="32&quot;, 32.5&quot;, 33&quot;, 33.5&quot;, 34&quot;" class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-gray-900">
+            </div>
+
+            <!-- Drops o Pesos -->
+            <div>
+              <label class="block font-bold text-gray-700 mb-1 uppercase tracking-wider">
+                Pesos / Drops (Ej: -3 BBCOR, -5 Juvenil):
+              </label>
+              <input type="text" name="drops" value="-3 (BBCOR Adulto), -5 (Juvenil Pro)" class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-gray-900">
+            </div>
+
+            <!-- Acabados o Colores -->
+            <div>
+              <label class="block font-bold text-gray-700 mb-1 uppercase tracking-wider">
+                Acabados / Colores disponibles:
+              </label>
+              <input type="text" name="finishes" value="Negro Piano, Blonde Natural, Cherry Mahogany" class="w-full bg-white border border-gray-300 rounded-xl px-3.5 py-2.5 text-gray-900">
+            </div>
+
+          </div>
+
+          <div class="flex items-center space-x-2 pt-2">
+            <input type="checkbox" name="customizable" id="checkCustomizable" checked class="w-4 h-4 text-brand-gold rounded">
+            <label for="checkCustomizable" class="font-bold text-gray-800 cursor-pointer">
+              Permitir que el comprador ingrese su grabado láser personalizado (Nombre & Número) gratis
+            </label>
+          </div>
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Descripción del Producto & Especificaciones *</label>
+          <textarea name="description" rows="3" class="w-full bg-gray-50 border border-gray-300 rounded-xl p-4 text-gray-900" placeholder="Ej: Torneado a mano en madera de maple canadiense. Balance perfecto para mayor velocidad en el swing..."></textarea>
+        </div>
+
+        <!-- Botón Publicar -->
+        <div class="flex justify-end pt-4 border-t border-gray-200">
+          <button type="submit" class="bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white font-heading uppercase font-extrabold text-xs tracking-wider px-10 py-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 flex items-center">
+            <i class="fa-solid fa-cloud-arrow-up mr-2 text-sm"></i> Publicar en Tienda
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  function autoFillOptionsByCategory(cat) {
+    const inputSizes = document.getElementById('inputOptionSizes');
+    const labelSizes = document.getElementById('labelOptionSizes');
+
+    if (cat === 'bats') {
+      labelSizes.innerText = 'Largos en Pulgadas (Ej: 32", 33", 34"):';
+      inputSizes.value = '32", 32.5", 33", 33.5", 34"';
+    } else if (cat === 'gloves') {
+      labelSizes.innerText = 'Medidas de Guante (Pulgadas):';
+      inputSizes.value = '11.5", 11.75", 12.0", 12.75"';
+    } else if (cat === 'glovelets') {
+      labelSizes.innerText = 'Tallas de Guanteletas:';
+      inputSizes.value = 'S, M, L, XL, XXL';
+    } else {
+      labelSizes.innerText = 'Espesores / Tamaños:';
+      inputSizes.value = '0.5 mm, 1.1 mm, 1.8 mm';
+    }
+  }
+</script>
+
+<%- include('partials/footer') %>

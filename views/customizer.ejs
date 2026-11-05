@@ -1,0 +1,396 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-[#11141a] text-white py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Header del Customizer -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-8 border-b border-gray-800 mb-8">
+      <div>
+        <div class="inline-flex items-center space-x-2 text-brand-gold text-xs font-black uppercase tracking-widest mb-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>DiamondPro 3D Customizer Studio (Estilo 44PRO & Birdman)</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold uppercase font-heading tracking-tight text-white">
+          DISEÑADOR DE EQUIPAMIENTO PERSONALIZADO
+        </h1>
+        <p class="text-xs text-gray-400 mt-1">
+          Configura cada componente en vivo, previsualiza los acabados y añade tu grabado láser o bordado oficial.
+        </p>
+      </div>
+
+      <!-- Selector de Tipo de Equipamiento (Bat vs Guante) -->
+      <div class="mt-4 md:mt-0 flex bg-gray-900 p-1.5 rounded-2xl border border-gray-800">
+        <button id="btnModeBat" onclick="switchMode('bat')" class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-brand-gold text-brand-black shadow">
+          <i class="fa-solid fa-baseball-bat-ball mr-1.5"></i> Bat de Madera
+        </button>
+        <button id="btnModeGlove" onclick="switchMode('glove')" class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition text-gray-400 hover:text-white">
+          <i class="fa-solid fa-mitten mr-1.5"></i> Guante Kip Pro
+        </button>
+      </div>
+    </div>
+
+    <!-- Layout del Personalizador: Visualizador interactivo a la izquierda + Panel de controles a la derecha -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- ==============================================
+           LADO IZQUIERDO: CANVAS / PREVIEW INTERACTIVO EN TIEMPO REAL
+           ============================================== -->
+      <div class="lg:col-span-7 bg-[#171a21] rounded-3xl p-6 sm:p-8 border border-gray-800 shadow-2xl relative sticky top-28">
+        
+        <div class="flex items-center justify-between text-xs text-gray-400 mb-4 pb-3 border-b border-gray-800">
+          <span class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+            <span class="text-gray-300 font-semibold uppercase tracking-wider">Previsualización Interactiva HD</span>
+          </span>
+          <span id="previewTag" class="text-brand-gold font-bold">Maple Grado MLB Canadiense</span>
+        </div>
+
+        <!-- CONTENEDOR 1: PREVIEW DEL BAT -->
+        <div id="batVisualizer" class="relative w-full h-80 sm:h-96 bg-gradient-to-b from-gray-950 to-gray-900 rounded-2xl flex items-center justify-center overflow-hidden border border-gray-800 p-4">
+          
+          <!-- Representación Gráfica Vectorial Interactiva del Bat -->
+          <svg viewBox="0 0 800 240" class="w-full max-h-full drop-shadow-[0_20px_25px_rgba(0,0,0,0.8)]">
+            <defs>
+              <linearGradient id="shineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+                <stop offset="35%" stop-color="#ffffff" stop-opacity="0.05"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.45"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Perilla / Knob -->
+            <path d="M 40 100 Q 30 120 40 140 L 60 135 L 60 105 Z" id="svgKnob" fill="#c59b27" />
+
+            <!-- Mango / Handle -->
+            <path d="M 60 108 L 320 100 L 320 140 L 60 132 Z" id="svgHandle" fill="#f5eedc" />
+            <rect x="60" y="100" width="260" height="40" fill="url(#shineGrad)" />
+
+            <!-- Transición Mango-Barril -->
+            <path d="M 320 100 Q 420 85 520 70 L 520 170 Q 420 155 320 140 Z" id="svgTaper" fill="#111111" />
+            <path d="M 320 100 Q 420 85 520 70 L 520 170 Q 420 155 320 140 Z" fill="url(#shineGrad)" />
+
+            <!-- Barril / Barrel -->
+            <path d="M 520 70 L 730 65 Q 760 65 760 120 Q 760 175 730 175 L 520 170 Z" id="svgBarrel" fill="#111111" />
+            <rect x="520" y="65" width="240" height="110" fill="url(#shineGrad)" />
+
+            <!-- Copa del Bat / Cupped End -->
+            <ellipse cx="745" cy="120" rx="10" ry="45" id="svgCup" fill="#050505" opacity="0.6"/>
+
+            <!-- Grabado Láser Personalizado en el Barril -->
+            <text x="610" y="125" id="svgEngraving" fill="#c59b27" font-family="'Oswald', sans-serif" font-size="16" font-weight="bold" letter-spacing="2" text-anchor="middle">
+              DIAMOND PRO #24
+            </text>
+
+            <text x="440" y="123" id="svgBrandLogo" fill="#c59b27" font-family="'Oswald', sans-serif" font-size="13" font-weight="bold" letter-spacing="3" text-anchor="middle">
+              HANDCRAFTED MLB MAPLE
+            </text>
+          </svg>
+
+          <!-- Floating Badges sobre el Preview -->
+          <div class="absolute bottom-3 left-4 text-[11px] text-gray-400 bg-black/60 px-3 py-1 rounded-full backdrop-blur-md">
+            Acabado: <span id="labelBarrelFinish" class="text-white font-bold">Piano Black Gloss</span>
+          </div>
+          <div class="absolute bottom-3 right-4 text-[11px] text-gray-400 bg-black/60 px-3 py-1 rounded-full backdrop-blur-md">
+            Medida: <span id="labelLength" class="text-brand-gold font-bold">33" / -3 BBCOR</span>
+          </div>
+        </div>
+
+        <!-- CONTENEDOR 2: PREVIEW DEL GUANTE KIP PRO (Oculto al inicio) -->
+        <div id="gloveVisualizer" class="hidden relative w-full h-80 sm:h-96 bg-gradient-to-b from-gray-950 to-gray-900 rounded-2xl flex items-center justify-center overflow-hidden border border-gray-800 p-4">
+          
+          <svg viewBox="0 0 500 500" class="w-full max-h-full drop-shadow-[0_20px_25px_rgba(0,0,0,0.8)]">
+            <!-- Cuerpo Principal del Guante -->
+            <path d="M 120 400 C 80 320 70 200 130 110 C 170 60 250 50 330 80 C 420 120 440 250 400 370 C 370 440 220 460 120 400 Z" id="svgGloveBody" fill="#a0522d" />
+            
+            <!-- Canasta / Webbing (I-Web) -->
+            <path d="M 220 100 L 290 110 L 280 230 L 210 220 Z" id="svgGloveWeb" fill="#2d2d2d" stroke="#f5eedc" stroke-width="4"/>
+            <line x1="250" y1="105" x2="245" y2="225" stroke="#f5eedc" stroke-width="4" />
+            
+            <!-- Cordones / Laces -->
+            <path d="M 140 100 Q 180 80 220 100" id="svgGloveLaces" stroke="#c59b27" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M 290 110 Q 330 90 370 120" stroke="#c59b27" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M 100 240 Q 150 260 200 230" stroke="#c59b27" stroke-width="5" fill="none" stroke-linecap="round"/>
+            
+            <!-- Muñequera / Wristband -->
+            <path d="M 160 410 C 230 450 310 430 360 380 L 330 440 C 260 470 180 450 160 410 Z" id="svgGloveWrist" fill="#111111"/>
+
+            <!-- Bordado de Nombre en el Pulgar -->
+            <text x="360" y="300" id="svgGloveEmbroidery" fill="#c59b27" font-family="'Oswald', sans-serif" font-size="14" font-weight="bold" transform="rotate(35 360 300)" text-anchor="middle">
+              PRO #24
+            </text>
+          </svg>
+
+          <div class="absolute bottom-3 left-4 text-[11px] text-gray-400 bg-black/60 px-3 py-1 rounded-full backdrop-blur-md">
+            Piel: <span id="labelGloveLeather" class="text-white font-bold">Camel Vintage Kip</span>
+          </div>
+          <div class="absolute bottom-3 right-4 text-[11px] text-gray-400 bg-black/60 px-3 py-1 rounded-full backdrop-blur-md">
+            Web: <span class="text-brand-gold font-bold">Pro I-Web 11.75"</span>
+          </div>
+        </div>
+
+        <!-- Características Premium Garantizadas -->
+        <div class="grid grid-cols-3 gap-3 mt-6 text-center text-xs text-gray-400 pt-4 border-t border-gray-800">
+          <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800">
+            <i class="fa-solid fa-tree text-brand-gold block text-sm mb-1"></i>
+            <span class="text-[11px] text-gray-300 font-bold">100% Hecho a Mano</span>
+          </div>
+          <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800">
+            <i class="fa-solid fa-laser text-brand-gold block text-sm mb-1"></i>
+            <span class="text-[11px] text-gray-300 font-bold">Grabado Láser Incluido</span>
+          </div>
+          <div class="bg-gray-900/60 p-2.5 rounded-xl border border-gray-800">
+            <i class="fa-solid fa-truck-fast text-brand-gold block text-sm mb-1"></i>
+            <span class="text-[11px] text-gray-300 font-bold">Guía YoloEnvio / Envía</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==============================================
+           LADO DERECHO: CONTROLES DE PERSONALIZACIÓN
+           ============================================== -->
+      <div class="lg:col-span-5 bg-[#171a21] rounded-3xl p-6 sm:p-8 border border-gray-800 shadow-xl">
+        
+        <form action="/carrito/agregar" method="POST" id="customOrderForm">
+          <input type="hidden" name="productId" id="customProductId" value="bat-01">
+          <input type="hidden" name="variant" id="customVariantFinal" value="Custom Pro">
+          <input type="hidden" name="quantity" value="1">
+          
+          <!-- CONTROLES PARA BAT -->
+          <div id="controlsBat" class="space-y-6">
+            
+            <!-- 1. Color del Barril -->
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2.5">
+                1. Acabado y Color del Barril:
+              </label>
+              <div class="grid grid-cols-5 gap-2.5">
+                <button type="button" onclick="setBarrelColor('#111111', 'Piano Black Gloss')" class="h-10 rounded-xl bg-black border-2 border-brand-gold focus:ring-2 focus:ring-brand-gold shadow" title="Piano Black"></button>
+                <button type="button" onclick="setBarrelColor('#3d1e11', 'Cherry Mahogany')" class="h-10 rounded-xl bg-[#3d1e11] border-2 border-transparent hover:border-gray-500 shadow" title="Cereza Oscuro"></button>
+                <button type="button" onclick="setBarrelColor('#f5eedc', 'Natural Blonde')" class="h-10 rounded-xl bg-[#f5eedc] border-2 border-transparent hover:border-gray-500 shadow" title="Blonde Natural"></button>
+                <button type="button" onclick="setBarrelColor('#0f2b48', 'Midnight Navy')" class="h-10 rounded-xl bg-[#0f2b48] border-2 border-transparent hover:border-gray-500 shadow" title="Navy"></button>
+                <button type="button" onclick="setBarrelColor('#b8860b', 'Metallic Gold Edition')" class="h-10 rounded-xl bg-[#b8860b] border-2 border-transparent hover:border-gray-500 shadow" title="Oro Metálico"></button>
+              </div>
+            </div>
+
+            <!-- 2. Color del Mango / Handle -->
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2.5">
+                2. Color y Acabado del Mango:
+              </label>
+              <div class="grid grid-cols-5 gap-2.5">
+                <button type="button" onclick="setHandleColor('#f5eedc', 'Natural Raw')" class="h-10 rounded-xl bg-[#f5eedc] border-2 border-brand-gold shadow" title="Natural Raw"></button>
+                <button type="button" onclick="setHandleColor('#784212', 'Flamed Torch Wood')" class="h-10 rounded-xl bg-[#784212] border-2 border-transparent hover:border-gray-500 shadow" title="Ahumado"></button>
+                <button type="button" onclick="setHandleColor('#111111', 'All Black')" class="h-10 rounded-xl bg-black border-2 border-transparent hover:border-gray-500 shadow" title="Negro"></button>
+                <button type="button" onclick="setHandleColor('#ffffff', 'Blanco Ártico')" class="h-10 rounded-xl bg-white border-2 border-transparent hover:border-gray-500 shadow" title="Blanco"></button>
+                <button type="button" onclick="setHandleColor('#c59b27', 'Oro Imperial')" class="h-10 rounded-xl bg-brand-gold border-2 border-transparent hover:border-gray-500 shadow" title="Oro"></button>
+              </div>
+            </div>
+
+            <!-- 3. Medida y Drop -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2">
+                  Largo en Pulgadas:
+                </label>
+                <select id="selectBatLength" onchange="updateBatInfo()" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-gold">
+                  <option value="32&quot;">32 Pulgadas</option>
+                  <option value="32.5&quot;">32.5 Pulgadas</option>
+                  <option value="33&quot;" selected>33 Pulgadas (Estándar)</option>
+                  <option value="33.5&quot;">33.5 Pulgadas</option>
+                  <option value="34&quot;">34 Pulgadas</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2">
+                  Drop / Balance:
+                </label>
+                <select class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-gold">
+                  <option>-3 BBCOR (Pro)</option>
+                  <option>-5 Juvenil Pro</option>
+                  <option>Balance Neutro</option>
+                  <option>End-Loaded (Para Jonroneros)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4. Grabado Láser Personalizado -->
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2 flex justify-between">
+                <span>Grabado Láser de Nombre & Número:</span>
+                <span class="text-brand-gold text-[10px] font-bold">GRATIS</span>
+              </label>
+              <input type="text" 
+                     id="inputEngraving" 
+                     oninput="updateEngraving(this.value)" 
+                     placeholder="Ej: CARLOS MENDOZA #24" 
+                     maxlength="24"
+                     value="DIAMOND PRO #24"
+                     class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-xs font-bold text-brand-gold focus:outline-none focus:ring-2 focus:ring-brand-gold uppercase">
+            </div>
+
+          </div>
+
+          <!-- CONTROLES PARA GUANTE (Ocultos al inicio) -->
+          <div id="controlsGlove" class="hidden space-y-6">
+            
+            <!-- 1. Piel del Guante -->
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2.5">
+                1. Tono de Piel Kip Japonesa:
+              </label>
+              <div class="grid grid-cols-4 gap-2.5">
+                <button type="button" onclick="setGloveLeather('#a0522d', 'Camel Vintage')" class="h-10 rounded-xl bg-[#a0522d] border-2 border-brand-gold shadow" title="Camel Vintage"></button>
+                <button type="button" onclick="setGloveLeather('#1a1a1a', 'Black Stealth')" class="h-10 rounded-xl bg-[#1a1a1a] border-2 border-transparent hover:border-gray-500 shadow" title="Negro"></button>
+                <button type="button" onclick="setGloveLeather('#d2b48c', 'Blonde Tan')" class="h-10 rounded-xl bg-[#d2b48c] border-2 border-transparent hover:border-gray-500 shadow" title="Blonde"></button>
+                <button type="button" onclick="setGloveLeather('#1e3a8a', 'Royal Blue Kip')" class="h-10 rounded-xl bg-[#1e3a8a] border-2 border-transparent hover:border-gray-500 shadow" title="Royal Blue"></button>
+              </div>
+            </div>
+
+            <!-- 2. Cordones -->
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2.5">
+                2. Color de Cordones de Cuero:
+              </label>
+              <div class="grid grid-cols-4 gap-2.5">
+                <button type="button" onclick="setGloveLaces('#c59b27')" class="h-9 rounded-xl bg-brand-gold border-2 border-white shadow" title="Oro Metálico"></button>
+                <button type="button" onclick="setGloveLaces('#111111')" class="h-9 rounded-xl bg-black border-2 border-transparent hover:border-gray-500 shadow" title="Negro"></button>
+                <button type="button" onclick="setGloveLaces('#8b4513')" class="h-9 rounded-xl bg-[#8b4513] border-2 border-transparent hover:border-gray-500 shadow" title="Chocolate"></button>
+                <button type="button" onclick="setGloveLaces('#dc2626')" class="h-9 rounded-xl bg-red-600 border-2 border-transparent hover:border-gray-500 shadow" title="Rojo"></button>
+              </div>
+            </div>
+
+            <!-- 3. Bordado en Pulgar -->
+            <div>
+              <label class="text-xs font-bold uppercase tracking-wider text-gray-300 block mb-2">
+                Bordado Personalizado en Pulgar:
+              </label>
+              <input type="text" 
+                     id="inputGloveEmbroidery" 
+                     oninput="updateGloveEmbroidery(this.value)" 
+                     placeholder="Ej: 'EL TITÁN #15'" 
+                     maxlength="16"
+                     value="PRO #24"
+                     class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 text-xs font-bold text-brand-gold focus:outline-none focus:ring-2 focus:ring-brand-gold uppercase">
+            </div>
+
+          </div>
+
+          <!-- RESUMEN DE COTIZACIÓN Y BOTÓN -->
+          <div class="mt-8 pt-6 border-t border-gray-800">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-xs text-gray-400 uppercase font-bold tracking-wider">Precio Total Personalizado:</span>
+              <span id="customPriceLabel" class="text-2xl font-black font-heading text-brand-gold">
+                $4,200 MXN
+              </span>
+            </div>
+            <p class="text-[11px] text-gray-500 mb-6 flex items-center">
+              <i class="fa-solid fa-clock mr-1.5 text-brand-gold"></i>
+              Tiempo estimado de torneado y fabricación: <strong>5 a 7 días hábiles</strong>
+            </p>
+
+            <button type="submit" 
+                    onclick="submitCustomOrder()" 
+                    class="w-full bg-brand-gold hover:bg-brand-goldLight text-brand-black font-heading uppercase font-extrabold text-sm tracking-wider py-4 rounded-xl shadow-xl transition-transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-cart-arrow-down text-base"></i>
+              <span id="btnSubmitText">Añadir Bat Personalizado al Carrito</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<script>
+  let currentMode = 'bat';
+  let barrelColor = '#111111';
+  let handleColor = '#f5eedc';
+  let gloveLeather = '#a0522d';
+  let gloveLaces = '#c59b27';
+
+  function switchMode(mode) {
+    currentMode = mode;
+    if (mode === 'bat') {
+      document.getElementById('batVisualizer').classList.remove('hidden');
+      document.getElementById('gloveVisualizer').classList.add('hidden');
+      document.getElementById('controlsBat').classList.remove('hidden');
+      document.getElementById('controlsGlove').classList.add('hidden');
+      
+      document.getElementById('btnModeBat').className = 'px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-brand-gold text-brand-black shadow';
+      document.getElementById('btnModeGlove').className = 'px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition text-gray-400 hover:text-white';
+      
+      document.getElementById('previewTag').innerText = 'Maple Grado MLB Canadiense';
+      document.getElementById('customPriceLabel').innerText = '$4,200 MXN';
+      document.getElementById('btnSubmitText').innerText = 'Añadir Bat Personalizado al Carrito';
+      document.getElementById('customProductId').value = 'bat-01';
+    } else {
+      document.getElementById('batVisualizer').classList.add('hidden');
+      document.getElementById('gloveVisualizer').classList.remove('hidden');
+      document.getElementById('controlsBat').classList.add('hidden');
+      document.getElementById('controlsGlove').classList.remove('hidden');
+
+      document.getElementById('btnModeGlove').className = 'px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-brand-gold text-brand-black shadow';
+      document.getElementById('btnModeBat').className = 'px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition text-gray-400 hover:text-white';
+
+      document.getElementById('previewTag').innerText = 'Piel Kip Japonesa Premium';
+      document.getElementById('customPriceLabel').innerText = '$5,800 MXN';
+      document.getElementById('btnSubmitText').innerText = 'Añadir Guante Personalizado al Carrito';
+      document.getElementById('customProductId').value = 'glove-01';
+    }
+  }
+
+  function setBarrelColor(color, label) {
+    barrelColor = color;
+    document.getElementById('svgBarrel').setAttribute('fill', color);
+    document.getElementById('svgTaper').setAttribute('fill', color);
+    document.getElementById('labelBarrelFinish').innerText = label;
+  }
+
+  function setHandleColor(color, label) {
+    handleColor = color;
+    document.getElementById('svgHandle').setAttribute('fill', color);
+  }
+
+  function updateEngraving(text) {
+    document.getElementById('svgEngraving').textContent = text.toUpperCase() || 'PERSONALIZADO';
+  }
+
+  function updateBatInfo() {
+    const len = document.getElementById('selectBatLength').value;
+    document.getElementById('labelLength').innerText = `${len} / -3 BBCOR`;
+  }
+
+  function setGloveLeather(color, label) {
+    gloveLeather = color;
+    document.getElementById('svgGloveBody').setAttribute('fill', color);
+    document.getElementById('labelGloveLeather').innerText = label;
+  }
+
+  function setGloveLaces(color) {
+    gloveLaces = color;
+    document.getElementById('svgGloveLaces').setAttribute('stroke', color);
+  }
+
+  function updateGloveEmbroidery(text) {
+    document.getElementById('svgGloveEmbroidery').textContent = text.toUpperCase() || 'PERSONALIZADO';
+  }
+
+  function submitCustomOrder() {
+    if (currentMode === 'bat') {
+      const len = document.getElementById('selectBatLength').value;
+      const eng = document.getElementById('inputEngraving').value;
+      document.getElementById('customVariantFinal').value = `Bat Custom 3D: Largo ${len} | Barril ${barrelColor} | Mango ${handleColor} | Grabado: "${eng}"`;
+    } else {
+      const emb = document.getElementById('inputGloveEmbroidery').value;
+      document.getElementById('customVariantFinal').value = `Guante Custom 3D: Piel ${gloveLeather} | Cordones ${gloveLaces} | Bordado: "${emb}"`;
+    }
+  }
+</script>
+
+<%- include('partials/footer') %>

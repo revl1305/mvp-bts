@@ -1,0 +1,107 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-[#faf9f6] py-16">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 shadow-sm text-center">
+      
+      <!-- Checkmark Icon -->
+      <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 shadow-sm">
+        <i class="fa-solid fa-check"></i>
+      </div>
+
+      <span class="text-xs font-bold uppercase tracking-widest text-green-700 bg-green-50 px-3 py-1 rounded-full border border-green-200">
+        Pago Confirmado & Verificado con 3D Secure
+      </span>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold uppercase font-heading text-brand-black tracking-tight mt-3 mb-2">
+        ¡GRACIAS POR TU COMPRA!
+      </h1>
+      
+      <p class="text-sm text-gray-500 mb-8">
+        Tu pedido <span class="font-bold text-gray-900 font-mono"><%= order.id %></span> ha sido procesado exitosamente y ya está en preparación con nuestros artesanos.
+      </p>
+
+      <!-- Tarjeta Resumen de Entrega y Guía Automática -->
+      <div class="bg-gray-50 rounded-2xl border border-gray-200 p-6 text-left mb-8 space-y-4">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-200 gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-gray-400 block">Estatus del Pedido</span>
+            <span class="text-sm font-bold text-green-700 flex items-center">
+              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-1.5"></span>
+              <%= order.status %>
+            </span>
+          </div>
+
+          <div>
+            <span class="text-[11px] font-bold uppercase text-gray-400 block">Fecha Estimada de Llegada</span>
+            <span class="text-sm font-bold text-brand-black">
+              <%= order.estimatedDelivery %>
+            </span>
+          </div>
+        </div>
+
+        <!-- Si tiene Guía de Envío (YoloEnvío / Envía.com) -->
+        <% if (order.trackingNumber) { %>
+          <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
+                Guía Generada Automáticamente (<%= order.shippingProvider %>)
+              </span>
+              <span class="text-base font-extrabold font-mono text-gray-900">
+                <%= order.trackingNumber %>
+              </span>
+            </div>
+            <a href="#" onclick="alert('Rastreando con <%= order.shippingProvider %>: En tránsito a centro de distribución'); return false;" class="bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white text-xs font-bold uppercase px-4 py-2 rounded-lg transition text-center">
+              <i class="fa-solid fa-location-dot mr-1"></i> Rastrear Paquete
+            </a>
+          </div>
+        <% } %>
+
+        <!-- Si es Pick-up en Tienda -->
+        <% if (order.pickupStore) { %>
+          <div class="p-4 bg-blue-50 rounded-xl border border-blue-200">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-800 block">
+              Recolección en Tienda Seleccionada (Pick-up)
+            </span>
+            <p class="text-xs font-bold text-gray-900 mt-1">
+              <%= order.pickupStore %>
+            </p>
+            <p class="text-[11px] text-gray-600 mt-0.5">
+              Presenta una identificación oficial y tu número de orden <strong><%= order.id %></strong> al recoger.
+            </p>
+          </div>
+        <% } %>
+
+        <!-- Estatus de Facturación Sat -->
+        <% if (order.billingRequested && order.billingData) { %>
+          <div class="pt-3 border-t border-gray-200 text-xs text-gray-600 flex items-center justify-between">
+            <span>
+              <i class="fa-solid fa-file-invoice text-brand-gold mr-1.5"></i>
+              Factura CFDI 4.0 solicitada para RFC: <strong><%= order.billingData.rfc %></strong>
+            </span>
+            <span class="text-green-700 font-bold bg-green-100 px-2 py-0.5 rounded text-[10px]">
+              Timbrado Facturapi Pendiente de Envío
+            </span>
+          </div>
+        <% } %>
+
+      </div>
+
+      <!-- Botones de Acción -->
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="/" class="bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white font-heading uppercase font-bold text-xs tracking-wider px-8 py-3.5 rounded-xl transition">
+          Regresar a la Tienda
+        </a>
+        <a href="/vendedor/dashboard" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-heading uppercase font-bold text-xs tracking-wider px-6 py-3.5 rounded-xl transition border border-gray-300">
+          Ver en Portal de Ventas
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<%- include('partials/footer') %>

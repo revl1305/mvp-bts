@@ -1,0 +1,247 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-[#faf9f6] py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Header del Dashboard -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-gray-200 mb-8">
+      <div>
+        <div class="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-green-700 bg-green-50 px-3 py-1 rounded-full border border-green-200 mb-2">
+          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+          <span>Panel Oficial de Fabricante Activo</span>
+        </div>
+        <h1 class="text-3xl font-extrabold uppercase font-heading text-brand-black tracking-tight">
+          <%= vendor.name %>
+        </h1>
+        <p class="text-xs text-gray-500">
+          Marca: <strong><%= vendor.brand %></strong> | ID de Vendedor: <span class="font-mono text-brand-gold font-bold"><%= vendor.id %></span>
+        </p>
+      </div>
+
+      <div class="mt-4 md:mt-0 flex items-center space-x-3">
+        <a href="#subirProducto" class="bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl transition shadow flex items-center">
+          <i class="fa-solid fa-plus mr-2"></i> Subir Nuevo Producto
+        </a>
+        <a href="/vendedor/logout" class="bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold uppercase px-4 py-3 rounded-xl border border-gray-300 transition">
+          Cerrar Sesión
+        </a>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Ventas Totales</span>
+          <i class="fa-solid fa-dollar-sign text-brand-gold text-base"></i>
+        </div>
+        <div class="text-3xl font-extrabold font-heading text-brand-black">
+          $<%= totalSales.toLocaleString('es-MX') %> <span class="text-xs font-normal text-gray-400">MXN</span>
+        </div>
+        <p class="text-[11px] text-green-600 font-bold mt-1">+18% vs mes anterior</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Órdenes Recibidas</span>
+          <i class="fa-solid fa-box-open text-brand-gold text-base"></i>
+        </div>
+        <div class="text-3xl font-extrabold font-heading text-brand-black">
+          <%= orders.length %> Pedidos
+        </div>
+        <p class="text-[11px] text-gray-500 mt-1">Con guías generadas</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Productos Activos</span>
+          <i class="fa-solid fa-baseball-bat-ball text-brand-gold text-base"></i>
+        </div>
+        <div class="text-3xl font-extrabold font-heading text-brand-black">
+          <%= products.length %> Artículos
+        </div>
+        <p class="text-[11px] text-green-600 font-bold mt-1">Sincronizados con TikTok Shop</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between text-gray-500 text-xs uppercase font-bold tracking-wider mb-2">
+          <span>Estatus Envíos</span>
+          <i class="fa-solid fa-truck text-brand-gold text-base"></i>
+        </div>
+        <div class="text-xl font-extrabold font-heading text-brand-black mt-1">
+          YoloEnvío & Envía
+        </div>
+        <p class="text-[11px] text-blue-600 font-bold mt-1">Pick-up en Tienda Activo</p>
+      </div>
+
+    </div>
+
+    <!-- TABLA DE ÓRDENES Y GESTIÓN DE ENVÍOS -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold uppercase font-heading text-brand-black tracking-tight">
+            Gestión de Pedidos & Guías de Envío
+          </h2>
+          <p class="text-xs text-gray-500">Órdenes generadas en tienda en línea y listas para despacho</p>
+        </div>
+        <span class="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full">
+          <%= orders.length %> Órdenes Totales
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-gray-50 text-gray-600 uppercase font-bold tracking-wider border-y border-gray-200">
+            <tr>
+              <th class="py-3.5 px-4">Orden</th>
+              <th class="py-3.5 px-4">Cliente</th>
+              <th class="py-3.5 px-4">Artículos</th>
+              <th class="py-3.5 px-4">Método / Guía</th>
+              <th class="py-3.5 px-4">Total</th>
+              <th class="py-3.5 px-4">Anti-Fraude</th>
+              <th class="py-3.5 px-4">Estatus</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <% orders.forEach(function(order) { %>
+              <tr class="hover:bg-gray-50/80 transition">
+                <td class="py-4 px-4 font-bold font-mono text-gray-900">
+                  <%= order.id %>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="font-bold text-gray-900 block"><%= order.customer ? order.customer.name : 'Cliente' %></span>
+                  <span class="text-[11px] text-gray-500"><%= order.customer ? order.customer.phone : '' %></span>
+                </td>
+                <td class="py-4 px-4">
+                  <% (order.items || []).forEach(function(it) { %>
+                    <div class="truncate max-w-[200px] text-gray-800">
+                      <strong><%= it.quantity || 1 %>x</strong> <%= it.title %>
+                    </div>
+                  <% }) %>
+                </td>
+                <td class="py-4 px-4">
+                  <% if (order.trackingNumber) { %>
+                    <span class="bg-amber-50 text-amber-900 px-2 py-0.5 rounded font-mono font-bold block text-[11px] border border-amber-200 mb-1">
+                      <%= order.trackingNumber %>
+                    </span>
+                    <span class="text-[10px] text-gray-500"><%= order.shippingProvider %></span>
+                  <% } else { %>
+                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold text-[10px] block">
+                      Pick-Up en Tienda
+                    </span>
+                    <span class="text-[10px] text-gray-500">Recolección Local</span>
+                  <% } %>
+                </td>
+                <td class="py-4 px-4 font-bold text-gray-900 text-sm font-heading">
+                  $<%= (order.total || 0).toLocaleString('es-MX') %>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="text-green-700 bg-green-50 px-2 py-0.5 rounded text-[10px] font-bold border border-green-200">
+                    <i class="fa-solid fa-shield mr-1"></i> 3DS Aprobado
+                  </span>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-brand-gold/20 text-brand-black border border-brand-gold/40">
+                    <%= order.status %>
+                  </span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FORMULARIO PARA SUBIR NUEVO PRODUCTO (Apartado del Vendedor) -->
+    <div id="subirProducto" class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm">
+      <div class="mb-6 pb-4 border-b border-gray-200">
+        <h2 class="text-xl font-extrabold uppercase font-heading text-brand-black tracking-tight flex items-center">
+          <i class="fa-solid fa-cloud-arrow-up text-brand-gold mr-2.5"></i>
+          Subir Nuevo Producto al Catálogo
+        </h2>
+        <p class="text-xs text-gray-500 mt-0.5">
+          Tu producto aparecerá inmediatamente en la tienda, en los filtros por categoría y se sincronizará con el TikTok Shop.
+        </p>
+      </div>
+
+      <form action="/vendedor/producto/nuevo" method="POST" enctype="multipart/form-data" class="space-y-6 text-xs">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          
+          <!-- Título -->
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Nombre del Producto *</label>
+            <input type="text" name="title" required placeholder="Ej: Bat Maple Pro Series 271 Model 'El Trueno'" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold focus:bg-white focus:ring-2 focus:ring-brand-gold">
+          </div>
+
+          <!-- Categoría -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Categoría *</label>
+            <select name="category" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold focus:bg-white focus:ring-2 focus:ring-brand-gold">
+              <option value="bats">Bats de Madera</option>
+              <option value="gloves">Guantes Kip Leather</option>
+              <option value="glovelets">Guanteletas de Bateo</option>
+              <option value="grips">Cintas Grip & Pine Tar</option>
+            </select>
+          </div>
+
+          <!-- Precio -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Precio en MXN *</label>
+            <input type="number" name="price" required placeholder="3850" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold">
+          </div>
+
+          <!-- Inventario Stock -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Unidades en Stock *</label>
+            <input type="number" name="inStock" value="15" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+          </div>
+
+          <!-- Badge Destacado -->
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Etiqueta Visual</label>
+            <input type="text" name="badge" placeholder="Ej: NUEVO LANZAMIENTO" value="NUEVO PRO" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 uppercase">
+          </div>
+
+          <!-- Variantes de Medidas (32", 33", 34") -->
+          <div class="sm:col-span-3">
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">
+              Medidas / Tallas separadas por comas (Ej: 32", 32.5", 33", 33.5", 34") *
+            </label>
+            <input type="text" name="lengths" value="32&quot;, 32.5&quot;, 33&quot;, 33.5&quot;, 34&quot;" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+          </div>
+
+          <!-- Foto del Producto (Subir o URL) -->
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Subir Archivo de Foto HD</label>
+            <input type="file" name="imageFile" accept="image/*" class="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-gray-700">
+          </div>
+
+          <div>
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">O URL de Imagen de Prueba</label>
+            <input type="url" name="imageUrl" placeholder="https://images.unsplash.com/..." class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+          </div>
+
+          <!-- Descripción -->
+          <div class="sm:col-span-3">
+            <label class="block font-bold text-gray-700 mb-1.5 uppercase tracking-wider">Descripción y Especificaciones del Producto *</label>
+            <textarea name="description" rows="3" class="w-full bg-gray-50 border border-gray-300 rounded-xl p-4 text-gray-900" placeholder="Detalles de la madera, proceso de torneado, tipo de piel, balance, etc."></textarea>
+          </div>
+
+        </div>
+
+        <div class="pt-4 border-t border-gray-200 flex justify-end">
+          <button type="submit" class="bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white font-heading uppercase font-extrabold text-xs tracking-wider px-8 py-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5">
+            Publicar Producto en la Tienda <i class="fa-solid fa-check ml-1.5"></i>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,303 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-white py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Breadcrumb -->
+    <nav class="flex items-center space-x-2 text-xs text-gray-500 mb-6 uppercase tracking-wider">
+      <a href="/" class="hover:text-brand-gold">Inicio</a>
+      <span>/</span>
+      <a href="/categoria/<%= product.category %>" class="hover:text-brand-gold uppercase"><%= product.category %></a>
+      <span>/</span>
+      <span class="text-gray-900 font-bold truncate"><%= product.title %></span>
+    </nav>
+
+    <!-- Product Layout: 2 Columns -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start mb-16">
+      
+      <!-- Columna 1: Imágenes y Galería HD -->
+      <div class="space-y-4 sticky top-28">
+        <div class="aspect-square bg-gray-100 rounded-3xl overflow-hidden border border-gray-200 shadow-sm relative group">
+          <img id="mainProductImage" 
+               src="<%= product.image %>" 
+               alt="<%= product.title %>" 
+               class="w-full h-full object-cover transition-all duration-300">
+          
+          <span class="absolute top-4 left-4 bg-brand-black text-brand-gold text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-lg shadow">
+            <%= product.badge || 'PRO' %>
+          </span>
+
+          <% if (product.customizable) { %>
+            <a href="/personalizador" class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md text-brand-black text-xs font-bold px-4 py-2 rounded-xl shadow-lg border border-gray-200 hover:bg-brand-gold transition flex items-center">
+              <i class="fa-solid fa-wand-magic-sparkles text-brand-gold mr-2"></i> Abrir en Personalizador 3D
+            </a>
+          <% } %>
+        </div>
+
+        <!-- Thumbnails -->
+        <div class="flex space-x-3">
+          <button onclick="changeImage('<%= product.image %>')" class="w-20 h-20 rounded-xl overflow-hidden border-2 border-brand-gold focus:outline-none">
+            <img src="<%= product.image %>" class="w-full h-full object-cover">
+          </button>
+          <% if (product.secondaryImage) { %>
+            <button onclick="changeImage('<%= product.secondaryImage %>')" class="w-20 h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 focus:outline-none">
+              <img src="<%= product.secondaryImage %>" class="w-full h-full object-cover">
+            </button>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Columna 2: Detalles, Selección de Medidas y Compra -->
+      <div>
+        
+        <!-- Header del Producto -->
+        <div class="border-b border-gray-200 pb-6 mb-6">
+          <div class="flex items-center space-x-2 text-xs text-amber-500 mb-2">
+            <% for(let i=0; i<5; i++) { %>
+              <i class="fa-solid fa-star <%= i < Math.floor(product.rating || 5) ? '' : 'text-gray-300' %>"></i>
+            <% } %>
+            <span class="text-gray-600 font-semibold ml-2"><%= product.rating || 5.0 %> de 5</span>
+            <span class="text-gray-400">|</span>
+            <span class="text-gray-500 font-medium">(<%= product.reviewsCount || 45 %> valoraciones verificadas)</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-extrabold uppercase font-heading text-brand-black tracking-tight mb-3">
+            <%= product.title %>
+          </h1>
+
+          <div class="flex items-baseline space-x-3">
+            <span class="text-3xl font-extrabold font-heading text-brand-black">
+              $<%= product.price.toLocaleString('es-MX') %>
+            </span>
+            <span class="text-sm font-semibold text-gray-500 uppercase">MXN</span>
+            <span class="text-xs bg-green-100 text-green-800 font-bold px-2.5 py-0.5 rounded-full">
+              Disponibles: <%= product.inStock || 12 %> en stock
+            </span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Hasta 12 meses con tarjetas participantes vía Stripe / PayPal</p>
+        </div>
+
+        <!-- Descripción -->
+        <div class="mb-6">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Especificaciones de Fabricación</h3>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            <%= product.description %>
+          </p>
+        </div>
+
+        <!-- Formulario de Compra / Agregar al Carrito -->
+        <form action="/carrito/agregar" method="POST" id="productForm">
+          <input type="hidden" name="productId" value="<%= product.id %>">
+          
+          <!-- SELECTOR DE VARIABLES TIPO ROPA (Pedido explícito del cliente) -->
+          <% if (product.variants) { %>
+            <div class="space-y-5 p-5 bg-[#faf9f6] rounded-2xl border border-gray-200 mb-6">
+              
+              <!-- 1. Medidas de Largo (Bats: 32", 33", 33.5", 34") -->
+              <% if (product.variants.lengths) { %>
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-brand-black">
+                      1. Largo del Bat (Pulgadas):
+                    </label>
+                    <span class="text-[11px] text-gray-500">¿Dudas? La más común en Adulto es 33"</span>
+                  </div>
+                  <div class="grid grid-cols-5 gap-2" id="lengthSelector">
+                    <% product.variants.lengths.forEach(function(len, idx) { %>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="variantLength" value="<%= len %>" class="peer sr-only" <%= idx === 0 ? 'checked' : '' %>>
+                        <div class="py-2.5 text-center text-xs font-bold rounded-xl border border-gray-300 bg-white text-gray-800 peer-checked:bg-brand-black peer-checked:text-white peer-checked:border-brand-black hover:border-gray-500 transition shadow-sm">
+                          <%= len %>
+                        </div>
+                      </label>
+                    <% }) %>
+                  </div>
+                </div>
+              <% } %>
+
+              <!-- 2. Medidas de Guante (11.5", 11.75", 12", etc.) -->
+              <% if (product.variants.sizes) { %>
+                <div>
+                  <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
+                    Talla / Medida:
+                  </label>
+                  <div class="grid grid-cols-4 gap-2">
+                    <% product.variants.sizes.forEach(function(sz, idx) { %>
+                      <label class="cursor-pointer">
+                        <input type="radio" name="variantSize" value="<%= sz %>" class="peer sr-only" <%= idx === 0 ? 'checked' : '' %>>
+                        <div class="py-2.5 text-center text-xs font-bold rounded-xl border border-gray-300 bg-white text-gray-800 peer-checked:bg-brand-black peer-checked:text-white peer-checked:border-brand-black hover:border-gray-500 transition shadow-sm">
+                          <%= sz %>
+                        </div>
+                      </label>
+                    <% }) %>
+                  </div>
+                </div>
+              <% } %>
+
+              <!-- 3. Peso / Drop para Bats (-3 BBCOR, -5 Juvenil) -->
+              <% if (product.variants.drops) { %>
+                <div>
+                  <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
+                    2. Peso / Drop:
+                  </label>
+                  <select name="variantDrop" class="w-full text-xs font-bold bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-gold">
+                    <% product.variants.drops.forEach(function(drop) { %>
+                      <option value="<%= drop %>"><%= drop %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              <% } %>
+
+              <!-- 4. Mano / Lanzador para Guantes -->
+              <% if (product.variants.hands) { %>
+                <div>
+                  <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
+                    Orientación / Tirador:
+                  </label>
+                  <select name="variantHand" class="w-full text-xs font-bold bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-gold">
+                    <% product.variants.hands.forEach(function(h) { %>
+                      <option value="<%= h %>"><%= h %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              <% } %>
+
+              <!-- 5. Grabado Personalizado Láser (Opcional) -->
+              <% if (product.customizable) { %>
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-brand-black">
+                      <i class="fa-solid fa-signature text-brand-gold mr-1"></i> Grabado Láser Personalizado (Gratis):
+                    </label>
+                    <span class="text-[10px] text-green-700 font-bold uppercase">Incluido</span>
+                  </div>
+                  <input type="text" 
+                         name="customNotes" 
+                         placeholder="Ej: 'C. MENDOZA #24'" 
+                         maxlength="25" 
+                         class="w-full text-xs bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-gold uppercase">
+                </div>
+              <% } %>
+
+            </div>
+          <% } %>
+
+          <input type="hidden" name="variant" id="finalVariantString" value="Estándar">
+
+          <!-- CANTIDAD & BOTÓN DE AGREGAR AL CARRITO -->
+          <div class="flex space-x-4 mb-6">
+            <div class="w-24">
+              <label class="text-[11px] font-bold uppercase text-gray-500 block mb-1">Cantidad</label>
+              <input type="number" name="quantity" value="1" min="1" max="10" class="w-full text-center text-sm font-bold border border-gray-300 rounded-xl py-3.5 bg-gray-50">
+            </div>
+
+            <div class="flex-grow flex items-end">
+              <button type="submit" 
+                      onclick="prepareVariantString()" 
+                      class="w-full bg-brand-gold hover:bg-brand-goldLight text-brand-black font-heading uppercase font-extrabold text-sm tracking-wider py-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>Añadir al Carrito</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- CAJA DE ESTIMACIÓN DE LLEGADA EN VIVO (TIPO AMAZON) -->
+        <div class="bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-4">
+          
+          <div class="flex items-start space-x-3">
+            <div class="text-green-600 text-xl mt-0.5">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div class="text-xs">
+              <h4 class="font-bold text-gray-900 text-sm">Fecha de Llegada Estimada (Tipo Amazon)</h4>
+              <p class="text-gray-600 mt-0.5">
+                Pide dentro de las próximas <strong>3 hrs 20 mins</strong> y recibe aproximadamente el:
+              </p>
+              <div class="mt-2 space-y-1.5">
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold text-gray-900"><%= estimatedStandard %></span>
+                  <span class="text-gray-500">- Envía.com Estándar ($135 MXN)</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold text-brand-gold"><%= estimatedExpress %></span>
+                  <span class="text-gray-500">- YoloEnvío Prioritario ($240 MXN)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Opción de Pick-up en Tienda -->
+          <div class="pt-3 border-t border-gray-200 flex items-start space-x-3 text-xs">
+            <div class="text-brand-black text-xl mt-0.5">
+              <i class="fa-solid fa-store"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-gray-900 text-sm">Opción Pick-Up en Sucursal (Recoger en Tienda)</h4>
+              <p class="text-gray-600 mt-0.5">
+                ¿Lo necesitas de inmediato? Selecciona <strong>Recoger en Tienda</strong> al pagar y retira en <strong>Sucursal Matriz HOY en 2 horas</strong> sin costo de envío.
+              </p>
+            </div>
+          </div>
+
+          <!-- Sellos de Seguridad y Facturación -->
+          <div class="pt-3 border-t border-gray-200 grid grid-cols-2 gap-3 text-[11px] text-gray-500">
+            <div class="flex items-center space-x-1.5">
+              <i class="fa-solid fa-shield-halved text-green-600"></i>
+              <span>Anti-Fraude Stripe 3DS</span>
+            </div>
+            <div class="flex items-center space-x-1.5">
+              <i class="fa-solid fa-file-invoice-dollar text-brand-gold"></i>
+              <span>Factura SAT CFDI 4.0</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Productos Relacionados -->
+    <% if (related && related.length > 0) { %>
+      <div class="pt-12 border-t border-gray-200">
+        <h2 class="text-2xl font-extrabold uppercase font-heading text-brand-black mb-6">
+          También te podría interesar
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <% related.forEach(function(rel) { %>
+            <a href="/producto/<%= rel.id %>" class="group bg-gray-50 rounded-xl overflow-hidden border border-gray-200 p-4 block hover:shadow-md transition">
+              <img src="<%= rel.image %>" class="w-full h-36 object-cover rounded-lg mb-3 group-hover:scale-105 transition">
+              <h4 class="text-xs font-bold font-heading text-brand-black truncate"><%= rel.title %></h4>
+              <p class="text-xs text-brand-gold font-bold mt-1">$<%= rel.price.toLocaleString('es-MX') %> MXN</p>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+  </div>
+</main>
+
+<script>
+  function changeImage(src) {
+    document.getElementById('mainProductImage').src = src;
+  }
+
+  function prepareVariantString() {
+    const len = document.querySelector('input[name="variantLength"]:checked')?.value;
+    const sz = document.querySelector('input[name="variantSize"]:checked')?.value;
+    const drop = document.querySelector('select[name="variantDrop"]')?.value;
+    const hand = document.querySelector('select[name="variantHand"]')?.value;
+
+    let parts = [];
+    if (len) parts.push(len);
+    if (sz) parts.push(sz);
+    if (drop) parts.push(drop);
+    if (hand) parts.push(hand);
+
+    document.getElementById('finalVariantString').value = parts.join(' | ') || 'Estándar';
+  }
+</script>
+
+<%- include('partials/footer') %>

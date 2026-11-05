@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle || 'Baseball Pro Shop | Luxury Baseball Equipment' %></title>
+  
+  <!-- Tailwind CSS CDN con plugins -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              black: '#0d0f12',
+              navy: '#0a192f',
+              charcoal: '#171923',
+              gold: '#c59b27',
+              goldLight: '#e6c35c',
+              cream: '#f9f8f3',
+              red: '#e53e3e',
+              border: '#2d3748'
+            }
+          },
+          fontFamily: {
+            heading: ['Oswald', 'Montserrat', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Oswald & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Swiper.js CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fcfbfa;
+      color: #1a202c;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.03em;
+    }
+    .badge-gold {
+      background: linear-gradient(135deg, #c59b27 0%, #e6c35c 100%);
+      color: #0d0f12;
+    }
+    .hero-gradient {
+      background: linear-gradient(180deg, rgba(13, 15, 18, 0.4) 0%, rgba(13, 15, 18, 0.95) 100%);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-brand-black text-xs font-medium py-2 px-4 text-center text-gray-300 border-b border-gray-800 flex justify-between items-center tracking-wider uppercase">
+    <div class="hidden md:flex items-center space-x-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+      <span class="text-gray-400">PICK-UP EN SUCURSAL DISPONIBLE HOY (GRATIS)</span>
+    </div>
+    <div class="mx-auto flex items-center space-x-3">
+      <span class="text-brand-gold font-bold"><i class="fa-solid fa-truck-fast mr-1"></i> ENVÍOS CON YOLOENVIO & ENVÍA.COM</span>
+      <span class="text-gray-500">|</span>
+      <span>PAGA A MESES SIN INTERESES CON STRIPE & PAYPAL</span>
+    </div>
+    <div class="hidden lg:flex items-center space-x-4">
+      <a href="/admin" class="text-brand-gold hover:underline font-bold flex items-center">
+        <i class="fa-solid fa-user-gear mr-1.5"></i> Panel Owner / Admin
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo de Impacto -->
+        <div class="flex-shrink-0 flex items-center">
+          <a href="/" class="flex items-center space-x-3 group">
+            <div class="w-11 h-11 bg-brand-black text-brand-gold rounded-full flex items-center justify-center font-bold text-xl border-2 border-brand-gold shadow-md group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-baseball-bat-ball"></i>
+            </div>
+            <div>
+              <span class="block text-2xl font-extrabold tracking-wider uppercase font-heading text-brand-black leading-none">
+                DIAMOND<span class="text-brand-gold">PRO</span>
+              </span>
+              <span class="block text-[10px] uppercase font-bold tracking-[0.25em] text-gray-500">
+                Artisan Bats & Gloves Co.
+              </span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-8">
+          <a href="/categoria/bats" class="text-sm uppercase font-bold tracking-wider text-gray-800 hover:text-brand-gold py-2 border-b-2 border-transparent hover:border-brand-gold transition-all">
+            Bats de Madera
+          </a>
+          <a href="/categoria/gloves" class="text-sm uppercase font-bold tracking-wider text-gray-800 hover:text-brand-gold py-2 border-b-2 border-transparent hover:border-brand-gold transition-all">
+            Guantes Kip Pro
+          </a>
+          <a href="/categoria/glovelets" class="text-sm uppercase font-bold tracking-wider text-gray-800 hover:text-brand-gold py-2 border-b-2 border-transparent hover:border-brand-gold transition-all">
+            Guanteletas
+          </a>
+          <a href="/categoria/grips" class="text-sm uppercase font-bold tracking-wider text-gray-800 hover:text-brand-gold py-2 border-b-2 border-transparent hover:border-brand-gold transition-all">
+            Grips & Pine Tar
+          </a>
+          
+          <!-- Botón de Personalizador 3D Destacado -->
+          <a href="/personalizador" class="relative group bg-brand-black text-white px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-brand-gold hover:text-brand-black transition-all shadow-sm flex items-center space-x-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-brand-gold group-hover:bg-brand-black animate-ping"></span>
+            <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Personalizar 3D</span>
+          </a>
+        </nav>
+
+        <!-- Right Action Icons: Admin & Cart -->
+        <div class="flex items-center space-x-5">
+          <!-- Botón de Administración del Dueño (Owner) -->
+          <a href="/admin" class="text-xs font-bold uppercase bg-gray-100 hover:bg-brand-black hover:text-white text-gray-800 px-3.5 py-2 rounded-xl border border-gray-300 transition flex items-center" title="Panel de Control para Administrar Tienda">
+            <i class="fa-solid fa-sliders mr-1.5 text-brand-gold"></i>
+            <span>Administrar Tienda</span>
+          </a>
+
+          <!-- Carrito de Compras -->
+          <a href="/carrito" class="relative group p-2 text-gray-800 hover:text-brand-gold transition">
+            <i class="fa-solid fa-bag-shopping text-2xl"></i>
+            <% 
+              let totalCartCount = 0;
+              if (typeof cart !== 'undefined' && cart) {
+                totalCartCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+              }
+            %>
+            <span class="absolute -top-1 -right-1 bg-brand-gold text-brand-black text-xs font-black rounded-full h-5 w-5 flex items-center justify-center shadow">
+              <%= totalCartCount %>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Sub-Navigation Bar -->
+    <div class="md:hidden border-t border-gray-100 bg-gray-50 px-4 py-2.5 overflow-x-auto flex space-x-6 whitespace-nowrap text-xs font-bold uppercase tracking-wider text-gray-700 scrollbar-none">
+      <a href="/categoria/bats" class="hover:text-brand-gold">Bats</a>
+      <a href="/categoria/gloves" class="hover:text-brand-gold">Guantes</a>
+      <a href="/categoria/glovelets" class="hover:text-brand-gold">Guanteletas</a>
+      <a href="/categoria/grips" class="hover:text-brand-gold">Grips</a>
+      <a href="/personalizador" class="text-brand-gold font-black"><i class="fa-solid fa-sparkles mr-1"></i> Personalizar 3D</a>
+      <a href="/admin" class="text-brand-black font-extrabold"><i class="fa-solid fa-sliders mr-1 text-brand-gold"></i> Panel Owner</a>
+    </div>
+  </header>
