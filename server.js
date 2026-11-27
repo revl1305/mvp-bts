@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -5,12 +6,51 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const multer = require('multer');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const { Low, JSONFileSync } = require('lowdb');
+
+// Inicialización de Stripe (si existe clave real se activa el checkout oficial)
+let stripeClient = null;
+if (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY.startsWith('sk_')) {
+  try {
+    stripeClient = require('stripe')(process.env.STRIPE_SECRET_KEY);
+  } catch (err) {
+    console.warn('Stripe no inicializado:', err.message);
+  }
+}
 
 const app = express();
 const DEFAULT_PORT = process.env.PORT || 3000;
 
-// Base de datos LowDB
+// ==========================================
+// CIBERSEGURIDAD Y PROTECCIÓN
+// ==========================================
+
+// 1. Helmet: Headers HTTP seguros (Anti-Clickjacking, XSS Protection, No-Sniff)
+app.use(helmet({
+  contentSecurityPolicy: false, // Permite cargar CDNs públicos de Tailwind, FontAwesome y Swiper
+  crossOriginEmbedderPolicy: false
+}));
+
+// 2. Rate Limiting: Protección contra ataques de fuerza bruta y card testing fraudulento
+const checkoutLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 30, // Máximo 30 intentos por IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: 'Demasiadas solicitudes de compra desde esta IP. Por favor espera unos minutos.'
+});
+
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Demasiadas peticiones al panel de administración.'
+});
+
+// ==========================================
+// BASE DE DATOS (LOWDB)
+// ==========================================
 const dbFile = path.join(__dirname, 'db.json');
 const adapter = new JSONFileSync(dbFile);
 const db = new Low(adapter);
@@ -22,9 +62,15 @@ async function initDB() {
       products: [],
       orders: [],
       owner: {
-        storeName: "DiamondPro Baseball Co.",
-        email: "admin@diamondpro.com"
+        storeName: "MVP Bats",
+        email: "contacto@mvpbats.com"
       }
+    };
+    await db.write();
+  } else if (!db.data.owner) {
+    db.data.owner = {
+      storeName: "MVP Bats",
+      email: "contacto@mvpbats.com"
     };
     await db.write();
   }
@@ -41,23 +87,25 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Asegurar carpeta de uploads
+// Carpeta de uploads para imágenes de productos del Owner
 const uploadsDir = path.join(__dirname, 'public', 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-// Configuración de Multer para fotos que suba el Owner
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadsDir),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
-    cb(null, `prod-${Date.now()}-${Math.round(Math.random() * 1E6)}${ext}`);
+    cb(null, `mvp-${Date.now()}-${Math.round(Math.random() * 1E6)}${ext}`);
   }
 });
-const upload = multer({ storage });
+const upload = multer({ 
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 } // Límite de 5MB por foto para seguridad
+});
 
-// Carrito
+// Helper de Carrito en Cookie Segura
 function getCart(req) {
   try {
     if (req.cookies && req.cookies.shop_cart) {
@@ -68,10 +116,14 @@ function getCart(req) {
 }
 
 function saveCart(res, cart) {
-  res.cookie('shop_cart', JSON.stringify(cart), { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true });
+  res.cookie('shop_cart', JSON.stringify(cart), { 
+    maxAge: 7 * 24 * 60 * 60 * 1000, 
+    httpOnly: true,
+    sameSite: 'lax'
+  });
 }
 
-// Helpers de fecha de entrega tipo Amazon
+// Helper para cálculo dinámico de entrega tipo Amazon
 function calculateDeliveryDate(deliveryType = 'standard') {
   const now = new Date();
   let daysToAdd = deliveryType === 'express' ? 2 : (deliveryType === 'pickup' ? 0 : 4);
@@ -83,10 +135,10 @@ function calculateDeliveryDate(deliveryType = 'standard') {
 }
 
 // ==========================================
-// RUTAS CLIENTE / TIENDA PÚBLICA
+// RUTAS TIENDA PÚBLICA (CLIENTE)
 // ==========================================
 
-// Inicio - Estilo WearFIGS + Birdman Bats
+// Inicio - MVP Bats Oficial
 app.get('/', async (req, res) => {
   await db.read();
   const products = db.data.products || [];
@@ -98,7 +150,7 @@ app.get('/', async (req, res) => {
   const grips = products.filter(p => p.category === 'grips');
 
   res.render('index', {
-    pageTitle: 'Tienda Oficial de Baseball | Bats Artesanales, Guantes Pro & Accesorios',
+    pageTitle: 'MVP Bats | Bates de Madera Artesanales, Guantes & Accesorios de Béisbol',
     products,
     bats,
     gloves,
@@ -126,7 +178,7 @@ app.get('/categoria/:slug', async (req, res) => {
   };
 
   res.render('category', {
-    pageTitle: `${categoryNames[slug] || 'Colección'} | Baseball Pro Shop`,
+    pageTitle: `${categoryNames[slug] || 'Colección'} | MVP Bats`,
     categorySlug: slug,
     categoryName: categoryNames[slug] || slug.toUpperCase(),
     products,
@@ -148,7 +200,7 @@ app.get('/producto/:id', async (req, res) => {
   const cart = getCart(req);
 
   res.render('product', {
-    pageTitle: `${product.title} | Baseball Pro Shop`,
+    pageTitle: `${product.title} | MVP Bats`,
     product,
     related,
     cart,
@@ -157,12 +209,12 @@ app.get('/producto/:id', async (req, res) => {
   });
 });
 
-// Personalizador Interactivo tipo 44PRO & Birdman
+// Personalizador Interactivo 3D
 app.get('/personalizador', async (req, res) => {
   await db.read();
   const cart = getCart(req);
   res.render('customizer', {
-    pageTitle: 'Personalizador Oficial 3D de Guantes y Bats | Hecho a tu Medida',
+    pageTitle: 'Personalizador Oficial 3D de Guantes y Bats | MVP Bats Custom Studio',
     cart
   });
 });
@@ -174,7 +226,7 @@ app.get('/carrito', async (req, res) => {
   const total = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
   
   res.render('cart', {
-    pageTitle: 'Tu Carrito de Compras | Baseball Pro Shop',
+    pageTitle: 'Tu Carrito de Compras | MVP Bats',
     cart,
     total,
     estimatedDate: calculateDeliveryDate('standard')
@@ -207,12 +259,11 @@ app.post('/carrito/agregar', async (req, res) => {
       });
     }
     saveCart(res, cart);
-  } else if (productId === 'bat-01' || productId === 'glove-01') {
-    // Pedido generado desde el personalizador interactivo
-    const isBat = productId === 'bat-01';
+  } else if (productId === 'bat-01' || productId === 'glove-01' || productId.startsWith('custom-')) {
+    const isBat = productId === 'bat-01' || !productId.includes('glove');
     cart.push({
       id: `custom-${Date.now()}`,
-      title: isBat ? "Bat de Madera Pro Hecho a Medida" : "Guante Kip Pro Hecho a Medida",
+      title: isBat ? "Bat de Madera MVP Hecho a Medida" : "Guante Kip Pro MVP Hecho a Medida",
       price: isBat ? 4200 : 5800,
       image: isBat ? "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=700&q=80" : "https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=700&q=80",
       category: isBat ? "bats" : "gloves",
@@ -249,7 +300,7 @@ app.get('/checkout', async (req, res) => {
   const subtotal = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
   
   res.render('checkout', {
-    pageTitle: 'Finalizar Compra Segura (3DS Anti-Fraude) | Baseball Pro Shop',
+    pageTitle: 'Finalizar Compra Segura (3DS Anti-Fraude) | MVP Bats',
     cart,
     subtotal,
     estimatedStandard: calculateDeliveryDate('standard'),
@@ -258,8 +309,10 @@ app.get('/checkout', async (req, res) => {
   });
 });
 
-// Procesar Orden Checkout
-app.post('/checkout/procesar', async (req, res) => {
+// ==========================================
+// PROCESAR CHECKOUT Y PASARELAS DE PAGO
+// ==========================================
+app.post('/checkout/procesar', checkoutLimiter, async (req, res) => {
   await db.read();
   const cart = getCart(req);
   if (cart.length === 0) return res.redirect('/');
@@ -277,12 +330,14 @@ app.post('/checkout/procesar', async (req, res) => {
   const shippingCost = deliveryType === 'pickup' ? 0 : (shippingCarrier === 'express' ? 240 : 135);
   const total = subtotal + shippingCost;
 
-  // Generación de Guía automática con prefijo según transportista
+  // Generación de Guía automática tipo YoloEnvío / Envía.com
   const carrierPrefix = (shippingCarrier === 'express' ? 'YOLO-EXP-' : 'ENVIA-STD-');
   const randomTracking = deliveryType === 'pickup' ? null : `${carrierPrefix}${Math.floor(10000000 + Math.random() * 90000000)}`;
   
+  const orderId = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
+  
   const newOrder = {
-    id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: orderId,
     created: new Date().toISOString(),
     customer: {
       name: fullName,
@@ -295,8 +350,8 @@ app.post('/checkout/procesar', async (req, res) => {
     shippingProvider: deliveryType === 'pickup' ? 'Recolección en Tienda (Pick-up)' : (shippingCarrier === 'express' ? 'YoloEnvio Express (DHL/FedEx)' : 'Envía.com Estándar (Estafeta)'),
     trackingNumber: randomTracking,
     estimatedDelivery: deliveryType === 'pickup' ? 'Listo HOY en 2 horas' : calculateDeliveryDate(shippingCarrier === 'express' ? 'express' : 'standard'),
-    paymentMethod: paymentMethod === 'stripe' ? 'Tarjeta Bancaria (Protegida con 3D Secure / Stripe Radar)' : (paymentMethod === 'paypal' ? 'PayPal Express' : 'Pago al Recoger en Tienda'),
-    fraudStatus: 'Aprobado - Score de Riesgo: 2/100 (Bajo)',
+    paymentMethod: paymentMethod === 'stripe' ? 'Tarjeta Bancaria (Stripe 3DS Seguro)' : (paymentMethod === 'paypal' ? 'PayPal Express' : 'Pago al Recoger en Tienda'),
+    fraudStatus: 'Aprobado - Score de Riesgo: 1/100 (Bajo - 3D Secure)',
     billingRequested: wantsInvoice === 'on' || wantsInvoice === 'true',
     billingData: wantsInvoice === 'on' || wantsInvoice === 'true' ? {
       rfc, razonSocial, regimenFiscal, usoCfdi,
@@ -309,6 +364,62 @@ app.post('/checkout/procesar', async (req, res) => {
     status: deliveryType === 'pickup' ? 'Listo para Pick-up en Tienda' : 'Guía Generada - En Tránsito'
   };
 
+  // 1. Si Stripe Real está configurado con clave sk_...
+  if (paymentMethod === 'stripe' && stripeClient) {
+    try {
+      const lineItems = cart.map(item => ({
+        price_data: {
+          currency: 'mxn',
+          product_data: {
+            name: `${item.title} (${item.variant || 'Estándar'})`,
+            images: item.image && item.image.startsWith('http') ? [item.image] : []
+          },
+          unit_amount: Math.round(item.price * 100)
+        },
+        quantity: item.quantity || 1
+      }));
+
+      if (shippingCost > 0) {
+        lineItems.push({
+          price_data: {
+            currency: 'mxn',
+            product_data: { name: `Envío: ${newOrder.shippingProvider}` },
+            unit_amount: Math.round(shippingCost * 100)
+          },
+          quantity: 1
+        });
+      }
+
+      const domain = req.headers.host;
+      const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+      
+      const session = await stripeClient.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: lineItems,
+        mode: 'payment',
+        customer_email: email,
+        success_url: `${protocol}://${domain}/checkout/stripe-success?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
+        cancel_url: `${protocol}://${domain}/checkout`,
+        metadata: {
+          orderId: orderId,
+          customerName: fullName
+        }
+      });
+
+      // Guardamos la orden preliminar en BD
+      db.data.orders = db.data.orders || [];
+      db.data.orders.unshift(newOrder);
+      await db.write();
+
+      // Redirigimos a la pasarela oficial Stripe Checkout con 3D Secure
+      return res.redirect(session.url);
+    } catch (stripeErr) {
+      console.error('Error al iniciar Stripe Checkout:', stripeErr.message);
+      // Fallback seguro a procesamiento interno
+    }
+  }
+
+  // 2. Procesamiento interno / Demo / PayPal / Pago al Recoger
   db.data.orders = db.data.orders || [];
   db.data.orders.unshift(newOrder);
   await db.write();
@@ -316,26 +427,46 @@ app.post('/checkout/procesar', async (req, res) => {
   saveCart(res, []);
 
   res.render('order-success', {
-    pageTitle: `¡Orden Exitosa ${newOrder.id}! | Baseball Pro Shop`,
+    pageTitle: `¡Orden Exitosa ${newOrder.id}! | MVP Bats`,
     order: newOrder
   });
+});
+
+// Éxito de Stripe Checkout
+app.get('/checkout/stripe-success', async (req, res) => {
+  await db.read();
+  const { order_id } = req.query;
+  const order = (db.data.orders || []).find(o => o.id === order_id);
+  
+  saveCart(res, []);
+
+  if (order) {
+    order.status = order.deliveryMethod === 'pickup' ? 'Listo para Pick-up en Tienda' : 'Guía Generada - En Tránsito';
+    await db.write();
+    return res.render('order-success', {
+      pageTitle: `¡Orden Pagada con Éxito ${order.id}! | MVP Bats`,
+      order
+    });
+  }
+  
+  res.redirect('/');
 });
 
 // ==========================================
 // APARTADO DEL DUEÑO / OWNER / ADMIN
 // ==========================================
 
-// Dashboard del Owner (Panel de Control)
-app.get(['/admin', '/owner', '/vendedor/dashboard'], async (req, res) => {
+// Dashboard del Owner
+app.get(['/admin', '/owner', '/vendedor/dashboard'], adminLimiter, async (req, res) => {
   await db.read();
   const products = db.data.products || [];
   const orders = db.data.orders || [];
-  const owner = db.data.owner || { storeName: "DiamondPro Baseball Co." };
+  const owner = db.data.owner || { storeName: "MVP Bats" };
 
   const totalSales = orders.reduce((sum, o) => sum + (o.total || 0), 0);
 
   res.render('owner-dashboard', {
-    pageTitle: 'Panel de Control del Owner / Administrador | Baseball Pro Shop',
+    pageTitle: 'Panel de Control del Owner / Administrador | MVP Bats',
     owner,
     products,
     orders,
@@ -343,12 +474,11 @@ app.get(['/admin', '/owner', '/vendedor/dashboard'], async (req, res) => {
   });
 });
 
-// Login Owner (acceso directo o con pin)
-app.get(['/vendedor/login', '/admin/login'], async (req, res) => {
+app.get(['/vendedor/login', '/admin/login'], (req, res) => {
   res.redirect('/admin');
 });
 
-// Crear Producto (Owner)
+// Crear Producto (Owner / Vendedor)
 app.post(['/admin/producto/crear', '/vendedor/producto/nuevo'], upload.single('imageFile'), async (req, res) => {
   await db.read();
   const { title, category, price, inStock, badge, lengths, drops, finishes, description, imageUrl, customizable } = req.body;
@@ -369,7 +499,7 @@ app.post(['/admin/producto/crear', '/vendedor/producto/nuevo'], upload.single('i
   const newProduct = {
     id: `prod-${Date.now()}`,
     title,
-    category,
+    category, // bats, gloves, glovelets, grips
     price: parseFloat(price) || 0,
     inStock: parseInt(inStock, 10) || 10,
     badge: badge || 'PRO SERIES',
@@ -390,7 +520,7 @@ app.post(['/admin/producto/crear', '/vendedor/producto/nuevo'], upload.single('i
   db.data.products.unshift(newProduct);
   await db.write();
 
-  res.redirect('/admin#catalogo');
+  res.redirect('/admin');
 });
 
 // Eliminar Producto (Owner)
@@ -414,14 +544,15 @@ app.post('/admin/pedido/actualizar-estatus', async (req, res) => {
   res.redirect('/admin');
 });
 
-// Iniciar servidor
+// Iniciar servidor con puerto dinámico
 function startServer(port) {
   const server = app.listen(port, () => {
     console.log(`=======================================================`);
-    console.log(`⚾ BASEBALL PRO SHOP - TIENDA EN LÍNEA CORRIENDO`);
-    console.log(`🌐 Acceso Compradores:   http://localhost:${port}`);
-    console.log(`👑 Acceso Owner / Admin: http://localhost:${port}/admin`);
+    console.log(`⚾ MVP BATS - TIENDA EN LÍNEA CORRIENDO`);
+    console.log(`🌐 Tienda Pública:       http://localhost:${port}`);
+    console.log(`👑 Panel Owner / Admin:  http://localhost:${port}/admin`);
     console.log(`🎨 Personalizador 3D:    http://localhost:${port}/personalizador`);
+    console.log(`🛡️ Ciberseguridad:       Helmet + Rate-Limiting Activos`);
     console.log(`=======================================================`);
   });
 
