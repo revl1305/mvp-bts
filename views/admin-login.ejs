@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+
+<main class="flex-grow bg-[#faf9f6] py-16 flex items-center justify-center">
+  <div class="max-w-md w-full mx-4 bg-white rounded-3xl border border-gray-200 p-8 sm:p-10 shadow-sm text-center">
+
+    <div class="mb-5 flex justify-center">
+      <img src="/images/mvp-logo.png" alt="MVP Bats" class="h-14 w-auto object-contain">
+    </div>
+
+    <span class="text-[10px] font-black uppercase tracking-widest text-brand-gold bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+      Acceso Protegido del Owner / Administrador
+    </span>
+
+    <h1 class="text-2xl sm:text-3xl font-extrabold uppercase font-heading text-brand-black tracking-tight mt-3 mb-2">
+      PANEL DE ADMINISTRACIÓN
+    </h1>
+
+    <p class="text-xs text-gray-500 mb-6">
+      Ingresa tu contraseña de administrador para registrar productos, configurar opciones de compra, tarifas de envío y revisar pedidos pagados.
+    </p>
+
+    <% if (error) { %>
+      <div class="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center justify-center">
+        <i class="fa-solid fa-circle-exclamation mr-2"></i> <%= error %>
+      </div>
+    <% } %>
+
+    <form action="/admin/login" method="POST" class="space-y-4 text-left">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+          Contraseña de Acceso *
+        </label>
+        <input type="password" name="password" required placeholder="Ingresa tu contraseña de admin" autofocus
+               class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-gold">
+      </div>
+
+      <button type="submit" class="w-full bg-brand-black hover:bg-brand-gold hover:text-brand-black text-white font-heading uppercase font-extrabold text-xs tracking-wider py-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5">
+        Entrar al Panel de Control <i class="fa-solid fa-lock-open ml-1.5"></i>
+      </button>
+    </form>
+
+    <div class="mt-6 p-3 rounded-xl bg-gray-50 border border-gray-200 text-[11px] text-gray-500">
+      <i class="fa-solid fa-shield-halved text-green-600 mr-1"></i>
+      Contraseña inicial de prueba: <code class="font-mono font-bold text-gray-800">mvpbats2026</code> (cámbiala en <code class="font-mono">.env</code> con <code class="font-mono">ADMIN_PASSWORD</code> antes de publicar).
+    </div>
+
+    <div class="mt-6 pt-5 border-t border-gray-100 text-center">
+      <a href="/" class="text-xs text-gray-500 hover:text-brand-black font-semibold">
+        <i class="fa-solid fa-arrow-left mr-1"></i> Regresar a la Tienda
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<%- include('partials/footer') %>

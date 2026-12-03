@@ -2,7 +2,7 @@
 
 <main class="flex-grow bg-[#faf9f6] py-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
+
     <!-- Breadcrumb & Header de Categoría -->
     <div class="mb-8 border-b border-gray-200 pb-6">
       <nav class="flex items-center space-x-2 text-xs text-gray-500 mb-3 uppercase tracking-wider">
@@ -10,14 +10,14 @@
         <span>/</span>
         <span class="text-gray-900 font-bold"><%= categoryName %></span>
       </nav>
-      
+
       <div class="flex flex-col md:flex-row md:items-end justify-between">
         <div>
           <h1 class="text-3xl sm:text-4xl font-extrabold uppercase font-heading text-brand-black tracking-tight">
             <%= categoryName %>
           </h1>
           <p class="text-xs sm:text-sm text-gray-500 mt-1">
-            <%= products.length %> modelos profesionales disponibles con entrega garantizada
+            <%= products.length %> artículos disponibles con pago seguro en línea
           </p>
         </div>
 
@@ -45,8 +45,8 @@
     <!-- Ticker de Entrega -->
     <div class="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center justify-between text-xs text-amber-900">
       <div class="flex items-center space-x-2">
-        <i class="fa-solid fa-truck-fast text-brand-gold text-base"></i>
-        <span><strong>Envío Express con YoloEnvío / Envía.com:</strong> Recibe el <strong><%= estimatedDate %></strong> o selecciona <strong>Pick-up en Tienda</strong> al pagar.</span>
+        <i class="fa-solid fa-truck text-brand-gold text-base"></i>
+        <span><strong>Opciones de Entrega:</strong> Envío Local, Envío Foráneo o <strong>Pick-Up Gratis en Tienda</strong> al pagar tu pedido en línea.</span>
       </div>
       <a href="/personalizador" class="hidden sm:inline-flex items-center text-brand-black font-bold uppercase hover:underline">
         <i class="fa-solid fa-wand-magic-sparkles mr-1 text-brand-gold"></i> ¿Quieres un diseño único?
@@ -58,12 +58,12 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         <% products.forEach(function(product) { %>
           <div class="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col group">
-            
+
             <div class="relative overflow-hidden aspect-[4/3] bg-gray-100">
-              <img src="<%= product.image %>" 
-                   alt="<%= product.title %>" 
+              <img src="<%= product.image %>"
+                   alt="<%= product.title %>"
                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-              
+
               <span class="absolute top-3 left-3 bg-brand-black text-brand-gold text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded">
                 <%= product.badge || 'PRO' %>
               </span>
@@ -76,13 +76,6 @@
             </div>
 
             <div class="p-6 flex flex-col flex-grow">
-              <div class="flex items-center space-x-1 text-xs text-amber-500 mb-2">
-                <% for(let i=0; i<5; i++) { %>
-                  <i class="fa-solid fa-star <%= i < Math.floor(product.rating || 5) ? '' : 'text-gray-300' %>"></i>
-                <% } %>
-                <span class="text-gray-500 font-medium ml-1.5">(<%= product.reviewsCount || 12 %>)</span>
-              </div>
-
               <h3 class="text-lg font-bold font-heading text-brand-black mb-2 leading-snug group-hover:text-brand-gold transition-colors">
                 <a href="/producto/<%= product.id %>"><%= product.title %></a>
               </h3>
@@ -91,7 +84,6 @@
                 <%= product.description %>
               </p>
 
-              <!-- Medidas y variantes -->
               <% if (product.variants && (product.variants.lengths || product.variants.sizes)) { %>
                 <div class="mb-4 pt-3 border-t border-gray-100">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1.5">
@@ -129,10 +121,10 @@
         <div class="w-16 h-16 bg-amber-50 text-brand-gold rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
           <i class="fa-solid fa-box-open"></i>
         </div>
-        <h3 class="text-lg font-bold font-heading text-brand-black uppercase mb-1">Sin Artículos en Esta Categoría</h3>
-        <p class="text-xs text-gray-500 mb-6">Como Owner, puedes publicar artículos en esta categoría desde tu panel de administración.</p>
-        <a href="/admin#subir" class="inline-block bg-brand-gold hover:bg-brand-goldLight text-brand-black text-xs font-bold uppercase px-6 py-3 rounded-xl transition shadow">
-          <i class="fa-solid fa-plus mr-1.5"></i> Agregar Producto en <%= categoryName %>
+        <h3 class="text-lg font-bold font-heading text-brand-black uppercase mb-1">Próximamente en <%= categoryName %></h3>
+        <p class="text-xs text-gray-500 mb-6">Estamos preparando nuevos modelos para esta categoría. Mientras tanto puedes diseñar tu equipo en el Personalizador 3D.</p>
+        <a href="/personalizador" class="inline-block bg-brand-gold hover:bg-brand-goldLight text-brand-black text-xs font-bold uppercase px-6 py-3 rounded-xl transition shadow">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Abrir Personalizador 3D
         </a>
       </div>
     <% } %>

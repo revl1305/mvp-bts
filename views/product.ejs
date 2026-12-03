@@ -2,7 +2,7 @@
 
 <main class="flex-grow bg-white py-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
+
     <!-- Breadcrumb -->
     <nav class="flex items-center space-x-2 text-xs text-gray-500 mb-6 uppercase tracking-wider">
       <a href="/" class="hover:text-brand-gold">Inicio</a>
@@ -14,15 +14,15 @@
 
     <!-- Product Layout: 2 Columns -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start mb-16">
-      
+
       <!-- Columna 1: Imágenes y Galería HD -->
       <div class="space-y-4 sticky top-28">
         <div class="aspect-square bg-gray-100 rounded-3xl overflow-hidden border border-gray-200 shadow-sm relative group">
-          <img id="mainProductImage" 
-               src="<%= product.image %>" 
-               alt="<%= product.title %>" 
+          <img id="mainProductImage"
+               src="<%= product.image %>"
+               alt="<%= product.title %>"
                class="w-full h-full object-cover transition-all duration-300">
-          
+
           <span class="absolute top-4 left-4 bg-brand-black text-brand-gold text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-lg shadow">
             <%= product.badge || 'PRO' %>
           </span>
@@ -36,31 +36,22 @@
 
         <!-- Thumbnails -->
         <div class="flex space-x-3">
-          <button onclick="changeImage('<%= product.image %>')" class="w-20 h-20 rounded-xl overflow-hidden border-2 border-brand-gold focus:outline-none">
+          <button type="button" onclick="changeImage('<%= product.image %>')" class="w-20 h-20 rounded-xl overflow-hidden border-2 border-brand-gold focus:outline-none">
             <img src="<%= product.image %>" class="w-full h-full object-cover">
           </button>
-          <% if (product.secondaryImage) { %>
-            <button onclick="changeImage('<%= product.secondaryImage %>')" class="w-20 h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 focus:outline-none">
+          <% if (product.secondaryImage && product.secondaryImage !== product.image) { %>
+            <button type="button" onclick="changeImage('<%= product.secondaryImage %>')" class="w-20 h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 focus:outline-none">
               <img src="<%= product.secondaryImage %>" class="w-full h-full object-cover">
             </button>
           <% } %>
         </div>
       </div>
 
-      <!-- Columna 2: Detalles, Selección de Medidas y Compra -->
+      <!-- Columna 2: Detalles, Selección de Opciones y Compra -->
       <div>
-        
+
         <!-- Header del Producto -->
         <div class="border-b border-gray-200 pb-6 mb-6">
-          <div class="flex items-center space-x-2 text-xs text-amber-500 mb-2">
-            <% for(let i=0; i<5; i++) { %>
-              <i class="fa-solid fa-star <%= i < Math.floor(product.rating || 5) ? '' : 'text-gray-300' %>"></i>
-            <% } %>
-            <span class="text-gray-600 font-semibold ml-2"><%= product.rating || 5.0 %> de 5</span>
-            <span class="text-gray-400">|</span>
-            <span class="text-gray-500 font-medium">(<%= product.reviewsCount || 45 %> valoraciones verificadas)</span>
-          </div>
-
           <h1 class="text-3xl sm:text-4xl font-extrabold uppercase font-heading text-brand-black tracking-tight mb-3">
             <%= product.title %>
           </h1>
@@ -71,38 +62,35 @@
             </span>
             <span class="text-sm font-semibold text-gray-500 uppercase">MXN</span>
             <span class="text-xs bg-green-100 text-green-800 font-bold px-2.5 py-0.5 rounded-full">
-              Disponibles: <%= product.inStock || 12 %> en stock
+              Disponibles: <%= product.inStock || 0 %> en stock
             </span>
           </div>
-          <p class="text-xs text-gray-500 mt-1">Hasta 12 meses con tarjetas participantes vía Stripe / PayPal</p>
+          <p class="text-xs text-gray-500 mt-1">Pago 100% en línea con Stripe 3D Secure o PayPal</p>
         </div>
 
         <!-- Descripción -->
         <div class="mb-6">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Especificaciones de Fabricación</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Especificaciones</h3>
           <p class="text-sm text-gray-700 leading-relaxed">
             <%= product.description %>
           </p>
         </div>
 
         <!-- Formulario de Compra / Agregar al Carrito -->
-        <form action="/carrito/agregar" method="POST" id="productForm">
+        <form action="/carrito/agregar" method="POST" id="productForm" onsubmit="prepareVariantString()">
           <input type="hidden" name="productId" value="<%= product.id %>">
-          
-          <!-- SELECTOR DE VARIABLES TIPO ROPA (Pedido explícito del cliente) -->
+
+          <!-- SELECTOR DE OPCIONES CONFIGURADAS POR EL OWNER -->
           <% if (product.variants) { %>
             <div class="space-y-5 p-5 bg-[#faf9f6] rounded-2xl border border-gray-200 mb-6">
-              
-              <!-- 1. Medidas de Largo (Bats: 32", 33", 33.5", 34") -->
-              <% if (product.variants.lengths) { %>
+
+              <!-- 1. Medidas de Largo (Bats) -->
+              <% if (product.variants.lengths && product.variants.lengths.length) { %>
                 <div>
-                  <div class="flex justify-between items-center mb-2">
-                    <label class="text-xs font-bold uppercase tracking-wider text-brand-black">
-                      1. Largo del Bat (Pulgadas):
-                    </label>
-                    <span class="text-[11px] text-gray-500">¿Dudas? La más común en Adulto es 33"</span>
-                  </div>
-                  <div class="grid grid-cols-5 gap-2" id="lengthSelector">
+                  <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
+                    1. Largo del Bat (Pulgadas):
+                  </label>
+                  <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">
                     <% product.variants.lengths.forEach(function(len, idx) { %>
                       <label class="cursor-pointer">
                         <input type="radio" name="variantLength" value="<%= len %>" class="peer sr-only" <%= idx === 0 ? 'checked' : '' %>>
@@ -115,8 +103,8 @@
                 </div>
               <% } %>
 
-              <!-- 2. Medidas de Guante (11.5", 11.75", 12", etc.) -->
-              <% if (product.variants.sizes) { %>
+              <!-- 2. Tallas / Medidas (Guantes, Guanteletas, Grips) -->
+              <% if (product.variants.sizes && product.variants.sizes.length) { %>
                 <div>
                   <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
                     Talla / Medida:
@@ -134,11 +122,11 @@
                 </div>
               <% } %>
 
-              <!-- 3. Peso / Drop para Bats (-3 BBCOR, -5 Juvenil) -->
-              <% if (product.variants.drops) { %>
+              <!-- 3. Peso / Drop -->
+              <% if (product.variants.drops && product.variants.drops.length) { %>
                 <div>
                   <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
-                    2. Peso / Drop:
+                    Peso / Drop:
                   </label>
                   <select name="variantDrop" class="w-full text-xs font-bold bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-gold">
                     <% product.variants.drops.forEach(function(drop) { %>
@@ -148,8 +136,22 @@
                 </div>
               <% } %>
 
-              <!-- 4. Mano / Lanzador para Guantes -->
-              <% if (product.variants.hands) { %>
+              <!-- 4. Acabado / Color -->
+              <% if (product.variants.finishes && product.variants.finishes.length) { %>
+                <div>
+                  <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
+                    Color / Acabado:
+                  </label>
+                  <select name="variantFinish" class="w-full text-xs font-bold bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-gold">
+                    <% product.variants.finishes.forEach(function(fin) { %>
+                      <option value="<%= fin %>"><%= fin %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              <% } %>
+
+              <!-- 5. Mano / Orientación -->
+              <% if (product.variants.hands && product.variants.hands.length) { %>
                 <div>
                   <label class="text-xs font-bold uppercase tracking-wider text-brand-black block mb-2">
                     Orientación / Tirador:
@@ -162,19 +164,19 @@
                 </div>
               <% } %>
 
-              <!-- 5. Grabado Personalizado Láser (Opcional) -->
+              <!-- 6. Grabado Personalizado Láser -->
               <% if (product.customizable) { %>
                 <div>
                   <div class="flex justify-between items-center mb-1.5">
                     <label class="text-xs font-bold uppercase tracking-wider text-brand-black">
-                      <i class="fa-solid fa-signature text-brand-gold mr-1"></i> Grabado Láser Personalizado (Gratis):
+                      <i class="fa-solid fa-signature text-brand-gold mr-1"></i> Grabado Láser Personalizado (Opcional):
                     </label>
                     <span class="text-[10px] text-green-700 font-bold uppercase">Incluido</span>
                   </div>
-                  <input type="text" 
-                         name="customNotes" 
-                         placeholder="Ej: 'C. MENDOZA #24'" 
-                         maxlength="25" 
+                  <input type="text"
+                         name="customNotes"
+                         placeholder="Ej: 'C. MENDOZA #24'"
+                         maxlength="30"
                          class="w-full text-xs bg-white border border-gray-300 rounded-xl px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-gold uppercase">
                 </div>
               <% } %>
@@ -192,8 +194,8 @@
             </div>
 
             <div class="flex-grow flex items-end">
-              <button type="submit" 
-                      onclick="prepareVariantString()" 
+              <button type="submit"
+                      onclick="prepareVariantString()"
                       class="w-full bg-brand-gold hover:bg-brand-goldLight text-brand-black font-heading uppercase font-extrabold text-sm tracking-wider py-4 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span>Añadir al Carrito</span>
@@ -202,49 +204,36 @@
           </div>
         </form>
 
-        <!-- CAJA DE ESTIMACIÓN DE LLEGADA EN VIVO (TIPO AMAZON) -->
+        <!-- INFORMACIÓN DE ENVÍO Y SEGURIDAD -->
         <div class="bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-4">
-          
+
           <div class="flex items-start space-x-3">
             <div class="text-green-600 text-xl mt-0.5">
-              <i class="fa-solid fa-truck-fast"></i>
+              <i class="fa-solid fa-truck"></i>
             </div>
             <div class="text-xs">
-              <h4 class="font-bold text-gray-900 text-sm">Fecha de Llegada Estimada (Tipo Amazon)</h4>
-              <p class="text-gray-600 mt-0.5">
-                Pide dentro de las próximas <strong>3 hrs 20 mins</strong> y recibe aproximadamente el:
-              </p>
+              <h4 class="font-bold text-gray-900 text-sm">Opciones de Entrega (Se suman directo al pagar)</h4>
               <div class="mt-2 space-y-1.5">
                 <div class="flex items-center space-x-2">
-                  <span class="font-bold text-gray-900"><%= estimatedStandard %></span>
-                  <span class="text-gray-500">- Envía.com Estándar ($135 MXN)</span>
+                  <span class="font-bold text-gray-900">Envío Local (Misma Ciudad):</span>
+                  <span class="text-gray-600">$<%= settings.localShippingCost %> MXN</span>
                 </div>
                 <div class="flex items-center space-x-2">
-                  <span class="font-bold text-brand-gold"><%= estimatedExpress %></span>
-                  <span class="text-gray-500">- YoloEnvío Prioritario ($240 MXN)</span>
+                  <span class="font-bold text-gray-900">Envío Foráneo (Nacional):</span>
+                  <span class="text-gray-600">$<%= settings.nationalShippingCost %> MXN</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold text-green-700">Pick-Up en Tienda:</span>
+                  <span class="text-green-700 font-semibold">$0 MXN (Gratis)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Opción de Pick-up en Tienda -->
-          <div class="pt-3 border-t border-gray-200 flex items-start space-x-3 text-xs">
-            <div class="text-brand-black text-xl mt-0.5">
-              <i class="fa-solid fa-store"></i>
-            </div>
-            <div>
-              <h4 class="font-bold text-gray-900 text-sm">Opción Pick-Up en Sucursal (Recoger en Tienda)</h4>
-              <p class="text-gray-600 mt-0.5">
-                ¿Lo necesitas de inmediato? Selecciona <strong>Recoger en Tienda</strong> al pagar y retira en <strong>Sucursal Matriz HOY en 2 horas</strong> sin costo de envío.
-              </p>
-            </div>
-          </div>
-
-          <!-- Sellos de Seguridad y Facturación -->
           <div class="pt-3 border-t border-gray-200 grid grid-cols-2 gap-3 text-[11px] text-gray-500">
             <div class="flex items-center space-x-1.5">
               <i class="fa-solid fa-shield-halved text-green-600"></i>
-              <span>Anti-Fraude Stripe 3DS</span>
+              <span>Pago obligatorio en línea (Stripe 3DS / PayPal)</span>
             </div>
             <div class="flex items-center space-x-1.5">
               <i class="fa-solid fa-file-invoice-dollar text-brand-gold"></i>
@@ -288,12 +277,14 @@
     const len = document.querySelector('input[name="variantLength"]:checked')?.value;
     const sz = document.querySelector('input[name="variantSize"]:checked')?.value;
     const drop = document.querySelector('select[name="variantDrop"]')?.value;
+    const fin = document.querySelector('select[name="variantFinish"]')?.value;
     const hand = document.querySelector('select[name="variantHand"]')?.value;
 
     let parts = [];
     if (len) parts.push(len);
     if (sz) parts.push(sz);
     if (drop) parts.push(drop);
+    if (fin) parts.push(fin);
     if (hand) parts.push(hand);
 
     document.getElementById('finalVariantString').value = parts.join(' | ') || 'Estándar';

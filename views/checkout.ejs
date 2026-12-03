@@ -2,32 +2,42 @@
 
 <main class="flex-grow bg-[#faf9f6] py-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
+
     <!-- Header del Checkout -->
     <div class="mb-8 border-b border-gray-200 pb-4 flex items-center justify-between">
       <div>
         <h1 class="text-3xl font-extrabold uppercase font-heading text-brand-black tracking-tight">
-          CHECKOUT & PAGO SEGURO
+          CHECKOUT & PAGO EN LÍNEA
         </h1>
         <p class="text-xs text-gray-500 mt-0.5">
-          Transacción encriptada con protección anti-fraude 3D Secure
+          El pedido se confirma y aparta únicamente al completar el pago en línea (Stripe 3DS o PayPal).
         </p>
       </div>
 
       <div class="hidden sm:flex items-center space-x-2 text-xs text-green-700 bg-green-50 px-3.5 py-1.5 rounded-full border border-green-200 font-bold">
         <i class="fa-solid fa-shield-halved"></i>
-        <span>Stripe Fraud Shield & SSL 256-Bit</span>
+        <span>Protección Anti-Fraude 3D Secure</span>
       </div>
     </div>
 
+    <% if (errorMessage) { %>
+      <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-start space-x-3 shadow-sm">
+        <i class="fa-solid fa-circle-exclamation text-red-600 text-base mt-0.5"></i>
+        <div>
+          <strong class="block uppercase font-bold mb-0.5">Pago no completado — No se reservó ningún artículo</strong>
+          <span><%= errorMessage %></span>
+        </div>
+      </div>
+    <% } %>
+
     <form action="/checkout/procesar" method="POST" id="checkoutForm">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         <!-- ==============================================
-             COLUMNA IZQUIERDA: FORMULARIOS DE ENVÍO Y PAGO (8 Columnas)
+             COLUMNA IZQUIERDA: FORMULARIOS (8 Columnas)
              ============================================== -->
         <div class="lg:col-span-8 space-y-8">
-          
+
           <!-- 1. DATOS DE CONTACTO -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
             <h2 class="text-lg font-bold uppercase font-heading text-brand-black mb-4 flex items-center">
@@ -38,161 +48,152 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div class="sm:col-span-2">
                 <label class="block font-bold text-gray-700 mb-1">Nombre Completo *</label>
-                <input type="text" name="fullName" required placeholder="Carlos Mendoza Villarreal" value="Carlos Mendoza Villarreal" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-gold">
+                <input type="text" name="fullName" required placeholder="Ej. Carlos Mendoza Villarreal" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-gold">
               </div>
 
               <div>
                 <label class="block font-bold text-gray-700 mb-1">Correo Electrónico *</label>
-                <input type="email" name="email" required placeholder="carlos@ejemplo.com" value="carlos.mendoza@email.com" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-gold">
+                <input type="email" name="email" required placeholder="carlos@ejemplo.com" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-gold">
               </div>
 
               <div>
-                <label class="block font-bold text-gray-700 mb-1">Teléfono Móvil (Para Guía de Envío) *</label>
-                <input type="tel" name="phone" required placeholder="81 1234 5678" value="+52 81 1234 5678" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-gold">
+                <label class="block font-bold text-gray-700 mb-1">Teléfono Móvil (WhatsApp para seguimiento) *</label>
+                <input type="tel" name="phone" required placeholder="+52 81 1234 5678" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-gold">
               </div>
             </div>
           </div>
 
-          <!-- 2. MÉTODO DE ENTREGA: PICK-UP EN TIENDA VS ENVÍO A DOMICILIO -->
+          <!-- 2. MÉTODO DE ENTREGA: ENVÍO LOCAL / FORÁNEO / PICK-UP -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
             <h2 class="text-lg font-bold uppercase font-heading text-brand-black mb-4 flex items-center">
               <span class="w-6 h-6 rounded-full bg-brand-black text-brand-gold text-xs flex items-center justify-center mr-2">2</span>
-              Método de Entrega
+              Tipo de Entrega (El costo se suma al pago)
             </h2>
 
-            <!-- Toggle Pick-up vs Envío -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              
-              <!-- Opción 1: Envío a Domicilio -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+
+              <!-- Opción 1: Envío Local (No foráneo) -->
               <label class="cursor-pointer">
-                <input type="radio" name="deliveryType" value="shipping" id="radioShipping" checked onchange="toggleDeliveryMode()" class="peer sr-only">
-                <div class="p-5 rounded-2xl border-2 border-gray-200 bg-gray-50 peer-checked:border-brand-black peer-checked:bg-white transition-all shadow-sm">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="font-bold text-sm text-gray-900 uppercase font-heading flex items-center">
-                      <i class="fa-solid fa-truck-fast mr-2 text-brand-gold"></i> Envío a Domicilio
-                    </span>
-                    <span class="text-xs font-bold text-gray-600">YoloEnvío / Envía</span>
+                <input type="radio" name="deliveryType" value="local" id="radioLocal" checked onchange="updateDeliveryMode()" class="peer sr-only">
+                <div class="p-4 rounded-2xl border-2 border-gray-200 bg-gray-50 peer-checked:border-brand-black peer-checked:bg-white transition-all shadow-sm h-full flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="font-bold text-xs text-gray-900 uppercase font-heading flex items-center">
+                        <i class="fa-solid fa-motorcycle mr-1.5 text-brand-gold"></i> Envío Local
+                      </span>
+                      <span class="text-xs font-extrabold text-brand-black">$<%= settings.localShippingCost %> MXN</span>
+                    </div>
+                    <p class="text-[11px] text-gray-500">Misma ciudad / Zona metropolitana. Incluido en el cobro.</p>
                   </div>
-                  <p class="text-xs text-gray-500">Recibe en tu casa con guía rastreable de DHL, FedEx o Estafeta.</p>
                 </div>
               </label>
 
-              <!-- Opción 2: Pick-up en Tienda (Pedido explícito del cliente) -->
+              <!-- Opción 2: Envío Foráneo -->
               <label class="cursor-pointer">
-                <input type="radio" name="deliveryType" value="pickup" id="radioPickup" onchange="toggleDeliveryMode()" class="peer sr-only">
-                <div class="p-5 rounded-2xl border-2 border-gray-200 bg-gray-50 peer-checked:border-brand-black peer-checked:bg-white transition-all shadow-sm">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="font-bold text-sm text-gray-900 uppercase font-heading flex items-center">
-                      <i class="fa-solid fa-store mr-2 text-green-600"></i> Recoger en Tienda
-                    </span>
-                    <span class="text-xs font-extrabold text-green-700 bg-green-100 px-2 py-0.5 rounded">¡GRATIS!</span>
+                <input type="radio" name="deliveryType" value="national" id="radioNational" onchange="updateDeliveryMode()" class="peer sr-only">
+                <div class="p-4 rounded-2xl border-2 border-gray-200 bg-gray-50 peer-checked:border-brand-black peer-checked:bg-white transition-all shadow-sm h-full flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="font-bold text-xs text-gray-900 uppercase font-heading flex items-center">
+                        <i class="fa-solid fa-truck mr-1.5 text-brand-gold"></i> Envío Foráneo
+                      </span>
+                      <span class="text-xs font-extrabold text-brand-black">$<%= settings.nationalShippingCost %> MXN</span>
+                    </div>
+                    <p class="text-[11px] text-gray-500">Envío nacional a cualquier estado de México.</p>
                   </div>
-                  <p class="text-xs text-gray-500">Recoge en sucursal hoy mismo en 2 horas sin gastos de envío.</p>
+                </div>
+              </label>
+
+              <!-- Opción 3: Pick-Up en Tienda -->
+              <label class="cursor-pointer">
+                <input type="radio" name="deliveryType" value="pickup" id="radioPickup" onchange="updateDeliveryMode()" class="peer sr-only">
+                <div class="p-4 rounded-2xl border-2 border-gray-200 bg-gray-50 peer-checked:border-brand-black peer-checked:bg-white transition-all shadow-sm h-full flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="font-bold text-xs text-gray-900 uppercase font-heading flex items-center">
+                        <i class="fa-solid fa-store mr-1.5 text-green-600"></i> Pick-Up Tienda
+                      </span>
+                      <span class="text-xs font-extrabold text-green-700 bg-green-100 px-2 py-0.5 rounded">GRATIS</span>
+                    </div>
+                    <p class="text-[11px] text-gray-500">Paga ahora en línea y pasa a recoger sin costo de envío.</p>
+                  </div>
                 </div>
               </label>
 
             </div>
 
-            <!-- Panel Dirección de Envío (Visible si deliveryType === 'shipping') -->
+            <!-- Panel Dirección de Envío -->
             <div id="shippingAddressPanel" class="space-y-4 pt-4 border-t border-gray-100">
               <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">Dirección de Entrega:</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div class="sm:col-span-2">
-                  <label class="block font-bold text-gray-700 mb-1">Calle y Número *</label>
-                  <input type="text" name="street" id="inputStreet" value="Av. Paseo de los Leones 2340" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+                  <label class="block font-bold text-gray-700 mb-1">Calle, Número y Colonia *</label>
+                  <input type="text" name="street" id="inputStreet" required placeholder="Ej. Av. Paseo de los Leones 2340, Cumbres" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
                 </div>
                 <div>
                   <label class="block font-bold text-gray-700 mb-1">Código Postal *</label>
-                  <input type="text" name="zipCode" id="inputZip" value="64610" oninput="quoteShippingLive(this.value)" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold text-brand-black">
+                  <input type="text" name="zipCode" id="inputZip" required placeholder="64610" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900 font-bold text-brand-black">
                 </div>
                 <div>
-                  <label class="block font-bold text-gray-700 mb-1">Ciudad *</label>
-                  <input type="text" name="city" value="Monterrey" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+                  <label class="block font-bold text-gray-700 mb-1">Ciudad / Municipio *</label>
+                  <input type="text" name="city" id="inputCity" required placeholder="Monterrey" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block font-bold text-gray-700 mb-1">Estado *</label>
-                  <input type="text" name="state" value="Nuevo León" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
+                  <input type="text" name="state" id="inputState" required placeholder="Nuevo León" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-3 text-gray-900">
                 </div>
               </div>
-
-              <!-- SELECCIÓN DE GUÍA: YOLOENVIO VS ENVÍA.COM -->
-              <div class="pt-4">
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                  Selecciona la Plataforma de Envío (Generación de Guía Automática):
-                </label>
-                
-                <div class="space-y-2.5">
-                  <label class="flex items-center justify-between p-3.5 rounded-xl border border-gray-300 bg-white hover:border-brand-gold cursor-pointer">
-                    <div class="flex items-center space-x-3">
-                      <input type="radio" name="shippingCarrier" value="standard" checked onchange="updateShippingCost(135)" class="text-brand-gold">
-                      <div>
-                        <span class="text-xs font-bold text-gray-900 block">Envía.com Estándar (Estafeta / Redpack)</span>
-                        <span class="text-[11px] text-gray-500">Llega aprox: <strong><%= estimatedStandard %></strong></span>
-                      </div>
-                    </div>
-                    <span class="text-xs font-bold text-gray-900">$135 MXN</span>
-                  </label>
-
-                  <label class="flex items-center justify-between p-3.5 rounded-xl border border-gray-300 bg-white hover:border-brand-gold cursor-pointer">
-                    <div class="flex items-center space-x-3">
-                      <input type="radio" name="shippingCarrier" value="express" onchange="updateShippingCost(240)" class="text-brand-gold">
-                      <div>
-                        <span class="text-xs font-bold text-gray-900 block flex items-center">
-                          YoloEnvío Express Prioritario (DHL / FedEx)
-                          <span class="ml-2 bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.2 rounded">Recomendado</span>
-                        </span>
-                        <span class="text-[11px] text-brand-gold font-bold">Llega aprox: <%= estimatedExpress %></span>
-                      </div>
-                    </div>
-                    <span class="text-xs font-bold text-gray-900">$240 MXN</span>
-                  </label>
-                </div>
-              </div>
-
+              <p class="text-[11px] text-gray-500">
+                <i class="fa-solid fa-circle-info text-brand-gold mr-1"></i>
+                Una vez confirmado tu pago, nuestro equipo te enviará el número de guía y seguimiento por correo/WhatsApp.
+              </p>
             </div>
 
-            <!-- Panel Selector de Tienda Pick-Up (Visible si deliveryType === 'pickup') -->
+            <!-- Panel Selector de Tienda Pick-Up -->
             <div id="pickupStorePanel" class="hidden space-y-4 pt-4 border-t border-gray-100">
               <div class="p-4 bg-green-50 border border-green-200 rounded-2xl">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-green-900 mb-1 flex items-center">
-                  <i class="fa-solid fa-store mr-1.5"></i> Sucursales Disponibles para Recoger Hoy
+                  <i class="fa-solid fa-store mr-1.5"></i> Recoger en Sucursal MVP Bats
                 </h4>
-                <p class="text-xs text-green-800 mb-3">Tu pedido estará empacado y listo para retiro en menos de 2 horas tras confirmar tu orden.</p>
-                
-                <select name="pickupStore" class="w-full bg-white border border-green-300 rounded-xl px-4 py-3 text-xs font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500">
-                  <option value="Sucursal Matriz - Estadio Alfredo Harp Helú, CDMX">Sucursal Matriz - Estadio Alfredo Harp Helú, CDMX (Lunes a Sábado 10am - 8pm)</option>
-                  <option value="Sucursal Monterrey - Calzada del Valle 400, SPGG">Sucursal Monterrey - Calzada del Valle 400, SPGG (Lunes a Sábado 10am - 8pm)</option>
-                  <option value="Sucursal Guadalajara - Av. Chapultepec 210">Sucursal Guadalajara - Av. Chapultepec 210 (Lunes a Sábado 10am - 8pm)</option>
-                </select>
+                <p class="text-xs text-green-800 mb-3">Tu producto quedará apartado únicamente después de completar el pago en línea en el siguiente paso.</p>
+
+                <input type="text" name="pickupStore" value="<%= settings.storeAddress %>" readonly class="w-full bg-white border border-green-300 rounded-xl px-4 py-3 text-xs font-bold text-gray-900">
               </div>
             </div>
 
           </div>
 
-          <!-- 3. MÉTODOS DE PAGO CON PROTECCIÓN ANTI-FRAUDE (3D SECURE) -->
+          <!-- 3. MÉTODOS DE PAGO OBLIGATORIOS EN LÍNEA -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-bold uppercase font-heading text-brand-black flex items-center">
                 <span class="w-6 h-6 rounded-full bg-brand-black text-brand-gold text-xs flex items-center justify-center mr-2">3</span>
-                Método de Pago Seguro
+                Pago Inmediato en Línea (Obligatorio)
               </h2>
               <span class="text-[11px] text-green-700 font-bold bg-green-100 px-2.5 py-0.5 rounded-full flex items-center">
-                <i class="fa-solid fa-lock mr-1"></i> Anti-Fraude Activo
+                <i class="fa-solid fa-lock mr-1"></i> PCI-DSS & 3DS
               </span>
             </div>
 
             <p class="text-xs text-gray-500 mb-5">
-              Toda transacción está protegida con <strong>3D Secure 2.0 y Stripe Radar</strong> para evitar fraudes con tarjetas clonadas.
+              Para proteger tus datos bancarios y evitar fraudes con tarjetas clonadas, el pago se realiza directamente en la bóveda encriptada oficial de <strong>Stripe (3D Secure + Radar)</strong> o <strong>PayPal</strong>. Nunca guardamos los números de tu tarjeta en nuestro servidor.
             </p>
 
             <div class="space-y-3">
-              
+
               <!-- Tarjeta de Crédito / Débito (Stripe 3DS) -->
               <label class="block p-4 rounded-2xl border-2 border-brand-black bg-white cursor-pointer">
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center justify-between">
                   <div class="flex items-center space-x-3">
                     <input type="radio" name="paymentMethod" value="stripe" checked class="text-brand-gold">
-                    <span class="text-xs font-bold uppercase tracking-wider text-gray-900">Tarjeta de Crédito o Débito (Stripe 3DS)</span>
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-wider text-gray-900 block">
+                        Tarjeta de Crédito o Débito (Stripe 3D Secure)
+                      </span>
+                      <span class="text-[11px] text-gray-500">
+                        Serás redirigido al formulario oficial encriptado de Stripe para pagar producto + envío.
+                      </span>
+                    </div>
                   </div>
                   <div class="flex space-x-1.5 text-lg text-gray-500">
                     <i class="fa-brands fa-cc-visa"></i>
@@ -200,61 +201,52 @@
                     <i class="fa-brands fa-cc-amex"></i>
                   </div>
                 </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-3 border-t border-gray-100">
-                  <div class="col-span-2 sm:col-span-4">
-                    <input type="text" placeholder="Número de Tarjeta (Simulador Seguro)" value="4242 •••• •••• 4242" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-gray-900 font-mono">
+                <% if (!stripeReady) { %>
+                  <div class="mt-2.5 text-[11px] text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                    Modo configuración: falta agregar <code class="font-mono font-bold">STRIPE_SECRET_KEY</code> real/test en <code class="font-mono">.env</code> para procesar cobros reales.
                   </div>
-                  <div class="col-span-2">
-                    <input type="text" placeholder="MM / AA" value="12/28" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-gray-900 font-mono text-center">
-                  </div>
-                  <div class="col-span-2">
-                    <input type="password" placeholder="CVV / CVC (3 dígitos)" value="123" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-gray-900 font-mono text-center">
-                  </div>
-                </div>
+                <% } %>
               </label>
 
               <!-- PayPal Express -->
-              <label class="flex items-center justify-between p-4 rounded-2xl border border-gray-300 bg-gray-50 hover:border-gray-500 cursor-pointer">
-                <div class="flex items-center space-x-3">
-                  <input type="radio" name="paymentMethod" value="paypal" class="text-brand-gold">
-                  <span class="text-xs font-bold uppercase tracking-wider text-gray-900">PayPal Express Checkout</span>
+              <label class="block p-4 rounded-2xl border border-gray-300 bg-gray-50 hover:border-gray-500 cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-3">
+                    <input type="radio" name="paymentMethod" value="paypal" class="text-brand-gold">
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-wider text-gray-900 block">PayPal Express Checkout</span>
+                      <span class="text-[11px] text-gray-500">Paga al instante con tu cuenta o saldo PayPal.</span>
+                    </div>
+                  </div>
+                  <i class="fa-brands fa-paypal text-2xl text-blue-600"></i>
                 </div>
-                <i class="fa-brands fa-paypal text-xl text-blue-600"></i>
-              </label>
-
-              <!-- Pago al Recoger en Sucursal -->
-              <label class="flex items-center justify-between p-4 rounded-2xl border border-gray-300 bg-gray-50 hover:border-gray-500 cursor-pointer">
-                <div class="flex items-center space-x-3">
-                  <input type="radio" name="paymentMethod" value="offline" class="text-brand-gold">
-                  <span class="text-xs font-bold uppercase tracking-wider text-gray-900">Pago en Tienda al Recoger (Efectivo / Terminal)</span>
-                </div>
-                <i class="fa-solid fa-cash-register text-gray-600 text-lg"></i>
+                <% if (!paypalReady) { %>
+                  <div class="mt-2.5 text-[11px] text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                    Modo configuración: falta agregar <code class="font-mono font-bold">PAYPAL_CLIENT_ID</code> y <code class="font-mono font-bold">PAYPAL_CLIENT_SECRET</code> en <code class="font-mono">.env</code>.
+                  </div>
+                <% } %>
               </label>
 
             </div>
           </div>
 
-          <!-- 4. MÓDULO DE FACTURACIÓN SAT CFDI 4.0 (FACTURAMOS / FACTURAPPI) -->
+          <!-- 4. MÓDULO DE FACTURACIÓN SAT CFDI 4.0 -->
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-bold uppercase font-heading text-brand-black flex items-center">
                 <span class="w-6 h-6 rounded-full bg-brand-black text-brand-gold text-xs flex items-center justify-center mr-2">4</span>
-                Facturación Electrónica (Facturamos / Facturapi)
+                Facturación Electrónica (Opcional)
               </h2>
               <span class="text-[10px] font-bold uppercase bg-blue-100 text-blue-800 px-2 py-0.5 rounded">CFDI 4.0 SAT</span>
             </div>
-
-            <p class="text-xs text-gray-500 mb-4">
-              ¿Requieres comprobante fiscal para deducir impuestos? Activamos la emisión automática de tu XML y PDF timbrado.
-            </p>
 
             <label class="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl border border-gray-200 cursor-pointer mb-4">
               <input type="checkbox" name="wantsInvoice" id="wantsInvoiceCheck" onchange="toggleInvoicePanel()" class="w-4 h-4 text-brand-gold rounded">
               <span class="text-xs font-bold text-gray-900">Deseo recibir Factura Fiscal CFDI 4.0 para este pedido</span>
             </label>
 
-            <!-- Campos de Facturación -->
             <div id="invoiceFieldsPanel" class="hidden space-y-4 pt-4 border-t border-gray-100 text-xs">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -293,15 +285,14 @@
         </div>
 
         <!-- ==============================================
-             COLUMNA DERECHA: RESUMEN DE COMPRA & CONFIRMAR (4 Columnas)
+             COLUMNA DERECHA: RESUMEN DE COMPRA (4 Columnas)
              ============================================== -->
         <div class="lg:col-span-4 bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm sticky top-28 space-y-6">
-          
+
           <h2 class="text-lg font-extrabold uppercase font-heading text-brand-black border-b border-gray-100 pb-3">
             Resumen de tu Compra
           </h2>
 
-          <!-- Mini Lista de Artículos -->
           <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
             <% cart.forEach(function(item) { %>
               <div class="flex items-center justify-between text-xs pb-3 border-b border-gray-100 last:border-0">
@@ -319,37 +310,35 @@
             <% }) %>
           </div>
 
-          <!-- Desglose de Totales -->
           <div class="space-y-2.5 text-xs pt-4 border-t border-gray-100">
             <div class="flex justify-between text-gray-600">
-              <span>Subtotal:</span>
+              <span>Subtotal productos:</span>
               <span class="font-bold text-gray-900">$<%= subtotal.toLocaleString('es-MX') %> MXN</span>
             </div>
 
             <div class="flex justify-between text-gray-600">
               <span>Costo de Envío:</span>
-              <span id="shippingCostLabel" class="font-bold text-gray-900">$135 MXN</span>
+              <span id="shippingCostLabel" class="font-bold text-gray-900">$<%= settings.localShippingCost %> MXN (Local)</span>
             </div>
 
             <div class="pt-3 border-t border-gray-200 flex justify-between items-baseline">
               <span class="text-sm font-bold uppercase font-heading text-brand-black">Total a Pagar:</span>
               <span id="totalFinalLabel" class="text-2xl font-black font-heading text-brand-black">
-                $<%= (subtotal + 135).toLocaleString('es-MX') %> <span class="text-xs font-normal text-gray-500">MXN</span>
+                $<%= (subtotal + settings.localShippingCost).toLocaleString('es-MX') %> <span class="text-xs font-normal text-gray-500">MXN</span>
               </span>
             </div>
           </div>
 
           <div class="p-3.5 bg-green-50 rounded-xl border border-green-200 text-xs text-green-900 space-y-1">
             <div class="font-bold flex items-center">
-              <i class="fa-solid fa-circle-check text-green-600 mr-1.5"></i> Guía Inmediata con Envía.com
+              <i class="fa-solid fa-shield-halved text-green-600 mr-1.5"></i> Reserva Protegida con Pago
             </div>
-            <p class="text-[11px] text-green-800">Se generará tu número de rastreo al instante para seguir tu paquete en tiempo real.</p>
+            <p class="text-[11px] text-green-800">Tu pedido y su envío quedan confirmados únicamente al completarse el pago en Stripe o PayPal.</p>
           </div>
 
-          <!-- BOTÓN FINAL DE COMPRA -->
           <button type="submit" class="w-full bg-brand-gold hover:bg-brand-goldLight text-brand-black font-heading uppercase font-black text-sm tracking-wider py-4 rounded-xl shadow-xl transition-transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
             <i class="fa-solid fa-lock text-sm"></i>
-            <span>Confirmar y Pagar Orden</span>
+            <span>Pagar en Línea y Confirmar</span>
           </button>
 
           <p class="text-[10px] text-center text-gray-400">
@@ -365,36 +354,38 @@
 </main>
 
 <script>
-  let subtotalAmount = <%= subtotal %>;
-  let currentShippingCost = 135;
+  const subtotalAmount = <%= subtotal %>;
+  const localCost = <%= settings.localShippingCost %>;
+  const nationalCost = <%= settings.nationalShippingCost %>;
+  let currentShippingCost = localCost;
 
-  function toggleDeliveryMode() {
+  function updateDeliveryMode() {
     const isPickup = document.getElementById('radioPickup').checked;
+    const isNational = document.getElementById('radioNational').checked;
     const shippingPanel = document.getElementById('shippingAddressPanel');
     const pickupPanel = document.getElementById('pickupStorePanel');
+
+    const addressInputs = ['inputStreet', 'inputZip', 'inputCity', 'inputState'];
 
     if (isPickup) {
       shippingPanel.classList.add('hidden');
       pickupPanel.classList.remove('hidden');
+      addressInputs.forEach(id => document.getElementById(id).removeAttribute('required'));
       currentShippingCost = 0;
       document.getElementById('shippingCostLabel').innerText = 'GRATIS (Pick-Up)';
     } else {
       shippingPanel.classList.remove('hidden');
       pickupPanel.classList.add('hidden');
-      const express = document.querySelector('input[name="shippingCarrier"]:checked')?.value === 'express';
-      currentShippingCost = express ? 240 : 135;
-      document.getElementById('shippingCostLabel').innerText = `$${currentShippingCost} MXN`;
+      addressInputs.forEach(id => document.getElementById(id).setAttribute('required', 'required'));
+      if (isNational) {
+        currentShippingCost = nationalCost;
+        document.getElementById('shippingCostLabel').innerText = `$${nationalCost} MXN (Foráneo)`;
+      } else {
+        currentShippingCost = localCost;
+        document.getElementById('shippingCostLabel').innerText = `$${localCost} MXN (Local)`;
+      }
     }
-    updateFinalTotal();
-  }
 
-  function updateShippingCost(cost) {
-    currentShippingCost = cost;
-    document.getElementById('shippingCostLabel').innerText = `$${cost} MXN`;
-    updateFinalTotal();
-  }
-
-  function updateFinalTotal() {
     const total = subtotalAmount + currentShippingCost;
     document.getElementById('totalFinalLabel').innerHTML = `$${total.toLocaleString('es-MX')} <span class="text-xs font-normal text-gray-500">MXN</span>`;
   }
@@ -406,12 +397,6 @@
       panel.classList.remove('hidden');
     } else {
       panel.classList.add('hidden');
-    }
-  }
-
-  function quoteShippingLive(zip) {
-    if (zip && zip.length === 5) {
-      console.log('Cotizando en tiempo real vía YoloEnvío / Envía.com para CP:', zip);
     }
   }
 </script>

@@ -1,9 +1,14 @@
 {
   "products": [],
   "orders": [],
+  "pendingOrders": [],
+  "settings": {
+    "localShippingCost": 120,
+    "nationalShippingCost": 220,
+    "storeAddress": "Tienda Matriz MVP Bats (Consultar horario)"
+  },
   "owner": {
     "storeName": "MVP Bats",
-    "email": "contacto@mvpbats.com",
-    "pin": "1234"
+    "email": "contacto@mvpbats.com"
   }
 }
